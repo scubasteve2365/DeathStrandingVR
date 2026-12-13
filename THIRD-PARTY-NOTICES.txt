@@ -1,0 +1,28 @@
+Death Stranding VR: third-party notices
+
+Death Stranding VR is MIT licensed, by scubasteve2365 (see LICENSE). It contains or ships the following.
+
+1. MinHook
+   https://github.com/TsudaKageyu/minhook
+   Built into winhttp.dll. BSD 2-Clause licence, Copyright (C) 2009-2017 Tsuda Kageyu,
+   portions Copyright (c) 2008-2009 Vyacheslav Patkov (Hacker Disassembler Engine).
+   Full text: licences\MinHook-LICENSE.txt
+
+2. Khronos OpenXR loader (openxr_loader.dll, version 1.1.65)
+   https://github.com/KhronosGroup/OpenXR-SDK-Source
+   Shipped unchanged as openxr_loader.dll. Apache License 2.0, Copyright (c) The Khronos Group Inc.
+   Full text: licences\OpenXR-Apache-2.0.txt
+   The loader includes JsonCpp (https://github.com/open-source-parsers/jsoncpp, MIT), as built by Khronos.
+
+3. NVIDIA DLSS
+   The mod uses the DLSS that ships with the game. No NVIDIA file is included. Building from source needs the
+   NVIDIA DLSS SDK headers (https://github.com/NVIDIA/DLSS), under NVIDIA's own licence; they are not part of this repo.
+
+4. DeathStrandingDCFix by Lyall
+   https://github.com/Lyall/DeathStrandingDCFix (MIT)
+   The start-up logo skip and the entity update interval were found from its "Intro Skip" and "Force Entity Updates"
+   fixes (commit ed1431e). Ideas and addresses only; no code was copied.
+
+Code that came from Rift Apart VR and Wo Long VR (stereo output, panels, Rebuilt Stereo) is by the same author, MIT.
+
+This is a fan mod, not made or approved by Kojima Productions or the game's publishers. It contains no game files.
