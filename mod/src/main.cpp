@@ -30,13 +30,13 @@
 #include <wrl/client.h>
 #include <wrl/wrappers/corewrappers.h>
 
-#define BUILD_NUMBER 261  // release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
+#define BUILD_NUMBER 293  // 293: release 1.1 = 292 with the version set to 1.1, nothing else. 292: 291 + LightVolumeEye only with two eye views and no sink mirror (Steve's shade line down the middle at the sink and in cutscenes before the snap to 3D). 291: 290 + mist per eye leaves whole-width views alone (sink mirror reflection, MirrorMono 2: Steve's shade line down the middle). 290: 289 + [Fix] PivotPitch default 2 (GitHub issue 1: in the private room the view follows the game's pitch while the camera turns in place, so every option prompt can be aimed at). 289: combined: 288 (MirrorStereo default 2: sink mirror in 3D; DlssOddWidth default 1: per-eye DLSS on odd render widths, Steve's Rebuilt Stereo blur) + HUD thread's 285 ([Fix] HeldMenuLayoutSlow). 285: 284 + UI layout slow rules ([Fix] HeldMenuLayoutSlow: window on a full-screen dimmer, small window; Steve's cut-off mission complete window on build 284). 288: 287 + lab MirrorStereo (mirrormono 2/3: sink mirror in 3D, view 1 alternates eyes in the right half, other eye held; per-eye DLSS on the right half; off, default stays 1 = flat). 287: 286 + per-eye DLSS refusal logged, lab [Lab] DlssOddWidth / live dlssodd (Rebuilt Stereo on an odd render width, Steve's L/M blur; off). 286: 284 + [Fix] MirrorMono default on (private room sink mirror: the game draws the reflection with view 0, mode 2, both rectangles whole width; view 0 left to the game, view 1 drawn in the right half, both eyes get it; GitHub issue 2) + lab mode0fix, rectfix, vpdump (probes, off). 284: 283 + [Fix] ChiralBothViews default on (BTs in both eyes; RigB: both eyes equal with samepoint, parallax right, GPU cost 0). 283: lab [Lab] TagSites / live tagsites (two more last-view tag effect groups; off) + crash thread's 281 (EffectViewTables bit 8, BT tar crash) merged with lab 282 (281 + lab [Lab] ChiralBothViews / live chiral (BTs' particle draw for every view, BT_ONE_EYE_ANSWER 1a+1b; off). lab 281: lab 280 + lab [Lab] MainOnlyGates / live mainonly (bits 1/2/4 NOP three main-view-only branches, for the BT in one eye; off).; lab 280 = 279 + lab 277b BT replay). 281: 280 + [Fix] EffectViewTables bit 8 = shared entry at the line effect update (exe+0x29a5d5b), split from bit 4 (effect table update, exe+0x365f7fd); BT tar crash split. 280: 279 + the failure line lists the stream's subobject types and the input layout pointer (empty vertex layout hunt). 279: 278 + lab [Lab] PsoFailDump=1 writes the shaders of a refused pipeline beside the game (DeathStrandingVR_pso_<vs|ps>_<hash>.dxbc). 278: 277 + [Fix] PipelineRescue=2 (default): when every rescue try is refused, the game gets a pipeline that draws nothing (same root signature, targets and depth format, the mod's empty shaders), so a refused effect is missing instead of the game stopping (Steve's BT capture crash); lab psofailall. 277: 276 + pipeline rescue first tries the game's own root signature (High-res textures rewrites static samplers; Steve's BT capture crash), failure line names the root signature and DXBC parts, lab psofail. 276: 275 + 271 (ParticleLightingOneEye) + 272 (held menu by UI layout), combined. 272: 270 + held menu by UI layout ([Fix] HeldMenuLayout, UI target halves compared on the GPU; Steve's cut-off morphine delivery terminal, 2026-12-21). 275: 273 + [Fix] EffectViewTables bit 4, shared entry (both views use the first entry: scan wave and route line in both eyes; default 7; 274 tried entry order, left wave weaker). 273: 270 + [Fix] EffectViewTables (scan wave, route line, holograms with two views; SCAN_HOLO_ANSWER F1+F2, lab effviews), build 269 probes behind [Lab] ScanProbes. 271: 270 + [Fix] ParticleLightingOneEye (default 1: right view skips LightSampling, uses the left view's particle light samples; one-eye dust/smoke), live lsoneeye. 270: 269 + lab save switch ([Lab] SaveAccountId) hooked from DllMain, its calls logged (stopped working under veearelab with the Dec 2026 Steam client). 269: 268 + lab fsprobe (ForwardSorter input per view) and iaprobe (render item add sites), scan wave lead. 268: 267 + lab: [Fix] HeldUiOneRect (heldrectsui from the ini, doubled Codec subtitles), LSFIX two-view log lines and lab modes 4/5 (skip one view's LightSampling) for Steve's one-eye smoke, BTs, water (2026-12-20). 267: 266 + GPU breadcrumbs per render job ([Fix] GpuBreadcrumbs), lab gpumark/gpumarkreport. 266: 265 + GPU crash record (DRED, [Fix] GpuCrashLog), GPU names logged, lab removedevice. 265: 264 + upload pool kind 0 raised 124 -> 256 MB ([VR] UploadPoolMB) and UPLOAD log line (Steve RigA crash 2026-12-20). 264: 263 + pipeline watch: failed pipeline creations logged with their desc, [Fix] PipelineRescue (player crash with the scanner in Native, Dx12-ErrorCode 0x80070057), psolog, draw census stacks. 263: 262 + a log line for every stick click with where the mod saw it (GitHub issue 1 follow-up). 262: 1.0.1 test: menu combo from the game's own pad reads when the mod's own XInput read sees no pad (GitHub issue 1). Before: 261 = release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
 static bool MovieOnScreen();
 static double MovieClosedAgo();          // seconds since the last full-size movie closed (1e9 if none)
 static volatile int g_afterMovieMs = 4000;  // [Fix] AfterMovieStereoMs
 static volatile int g_movieOneView = 1;     // [Fix] MovieOneView
-#define MOD_VERSION "1.0"
-#define MOD_VERSION_W L"1.0"
+#define MOD_VERSION "1.1"
+#define MOD_VERSION_W L"1.1"
 
 static const char* const kNames[] = {
 #include "winhttp_names.inc"
@@ -309,10 +309,56 @@ static Sig g_sigs[] = {
     // lightsampling_context_call): build 255 lab fix for soft lit effects in one eye only.
     {"lightsampling_view", "48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 2B E0 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 48 8B 85 ?? ?? ?? ?? 83 E1 03", -16},
     {"lightsampling_context_call", "C5 F9 7F 85 20 15 00 00 4C 89 B5 ?? ?? ?? ?? C5 F8 11 95 ?? ?? ?? ?? C5 F9 7F 8D D0 14 00 00 C5 F8 77 E8", 34},
+    // The game's stop on a failed D3D12 call (exe+0x18f7ce0, ecx = HRESULT, "Dx12-ErrorCode : 0x%x"): build 266 logs the GPU crash record here.
+    {"d3d_fatal", "40 53 48 83 EC 40 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 30 48 8D 05 ?? ?? ?? ?? 44 8B C9 48 8D 4C 24 28", 0},
+    // ForwardSorter (exe+0x1cf8eb0, called by the job exe+0x1cf60b0): per view, sorts the view's culling result items into the
+    // forward technique lists. Build 269 lab probe for the scan wave missing with two views.
+    // Effect per-view tables (SCAN_HOLO_ANSWER.md, build 273): the table init sizes each effect's per-view table once, popcount of the
+    // view mask (1 while the game loads with one view), and the per-frame lookup wants an exact tag match with view +0x748, so with two
+    // views the scan wave, route line and holograms clear their own draw bits. F2: count always 2 (and r8d,3; popcnt ebp,r8d -> mov ebp,2).
+    // F1: the lookup accepts an entry that includes the view (xor -> and, je -> jne).
+    {"effect_view_count", "80 79 10 00 41 8B D9 48 8B F2 4C 8B F9 74 0B 41 83 E0 03 F3 41 0F B8 E8 EB 05 BD 01 00 00 00", 15},
+    {"effect_view_update", "41 38 7C 24 10 74 09 41 8B 87 48 07 00 00 EB 08 48 8B 44 24 40 8B 40 10 24 03 88 41 50", 5},
+    {"effect_view_update2", "41 38 7D 20 74 09 41 8B 86 48 07 00 00 EB 08 48 8B 44 24 30 8B 40 10 24 03 88 41 50", 4},
+    {"effect_view_match", "C5 F8 10 40 48 C5 F8 11 44 24 38 0F B6 44 24 40 33 C3 A8 03 74 48 48 8B 44 24 28 48 FF C6 49 83 C6 18", 16},
+    {"forward_sorter", "44 89 4C 24 20 55 41 55 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8", 0},
+    // The per-thread "add one render item to a view's culling result" (exe+0x1d53bb0; rcx = collector, rdx = 0x30-byte item,
+    // item +0x20 = part data, +0x28 x +0x2c = its size). Found by a write watch on the result's item count (build 269).
+    {"view_item_add", "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 30 8B 72 2C 48 8D B9 18 10 00 00", 0},
+    // Per visible object per view: tests each render part (pass mask, frustum, size, occlusion) and adds it (exe+0x1c9ae70,
+    // only caller object_seen_update exe+0x1d5cc04; rcx = culling query, 5th argument = object + 0x34).
+    // object_seen_update (HOOK_MAP 12.5, exe+0x1d5ca70): per visible object per view, before the draw-flag test (+0x28 bit 23 always,
+    // bit 24 only when +0x2c == the query's frame +0x590).
+    {"object_seen_update", "8B AA ?? ?? ?? ?? 45 33 D2 4C 8B F1 8B 8A ?? ?? ?? ?? 4D 8B E1 4D 8B E8 4C 8B FA 0F BA E5 15", -17},
+    // The visibility walk over a range of scene nodes for one culling query (exe+0x1d58690, only caller exe+0x1d5a33f): node flags
+    // against the query's masks, bounds against its planes, the occluder test, then object_seen_update.
+    {"visibility_walk", "48 89 5C 24 20 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 F0 48 81 EC 10 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 C8 48 8B 01 45 8B F8", 0},
+    {"object_parts_submit", "48 89 5C 24 20 56 57 41 55 41 56 41 57 48 81 EC 20 05 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 90 04 00 00 C5 F8 10 81 30 0C 00 00", 0},
+    // Build 281 lab (RE_NOTES 2026-12-21 "BT static read"): three main-view-only branches (call main view index getter exe+0x1d06c50,
+    // cmp, jne) that the BT draw may need for the left view. Each points at the jne; [Lab] MainOnlyGates / live mainonly NOPs it.
+    // A exe+0x1d04aea: per view render contexts get list data (main) or identity, 0.0 and a default texture (side views).
+    {"main_only_ctxdata", "C5 F8 77 E8 ?? ?? ?? ?? 4C 8D 4C 24 60 3B F8 75 15 49 8B 45 08 49 8B 56 08 48 8B 4E 08 C5 FA 10 10", 15},
+    // B exe+0x1cf551e: the main view only calls exe+0x1cb8330 (args job +0xc8, +0xd0).
+    {"main_only_call", "45 33 FF EB 06 41 BF 01 00 00 00 E8 ?? ?? ?? ?? 3B C7 75 19 4C 8B 8B D0 00 00 00", 18},
+    // C exe+0x1ce8d0a: last frame's texture (view +0x7138) for the main view only.
+    {"main_only_history", "4D 8B E7 66 0F 1F 44 00 00 E8 ?? ?? ?? ?? 3B C5 0F 94 C2 75 20 40 38 B7 30 71 00 00 74 17", 19},
+    // Build 282 lab (BT_ONE_EYE_ANSWER.md): DSChiralParticleInstance (the BTs' particle draw) keeps one view tag, written per view in
+    // its prepare (last view wins) and compared exactly. 1a exe+0x32dfc55 je -> jmp (tag = list mask), 1b exe+0x32df654 xor -> and,
+    // exe+0x32df659 jne -> je (tag includes the view). Same shape as EffectViewTables F1.
+    {"chiral_tag_write", "41 38 9E ?? ?? ?? ?? 74 0A 43 8B 84 2C ?? ?? ?? ?? EB 08 48 8B 44 24 38 8B 40 10 24 03 88 41 50", 0},
+    {"chiral_tag_match", "0F B6 44 24 70 33 C3 A8 03 0F 85 ?? ?? ?? ?? 49 8B 86 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 39 B8", 0},
+    // Build 283 lab: the same last-view tag write / exact match in two more effect classes (BT_ONE_EYE_ANSWER leads; which effects is
+    // not known). Group A: write exe+0x1c9dea8 (in 1c9dd60), match exe+0x1c9da72 (in 1c9d950). Group B: writes exe+0x331f8f9 and
+    // exe+0x331fbd4 (331f740, 331fa70), match exe+0x33239be (33238d0, sete).
+    {"tag_a_write", "38 98 D0 00 00 00 74 09 41 8B 87 48 07 00 00 EB 08 48 8B 44 24 30 8B 40 10 24 03 88 41 50", 0},
+    {"tag_a_match", "0F B6 44 24 40 33 C3 A8 03 74 48 48 8B 44 24 28 48 FF C6 49 83 C6 20", 0},
+    {"tag_b_write1", "41 80 BF 80 00 00 00 00 74 0D 48 8B 44 24 28 8B 80 48 07 00 00 EB 08 48 8B 44 24 40 8B 40 10 24 03 88 41 50", 0},
+    {"tag_b_write2", "41 80 BD 80 00 00 00 00 74 0D 48 8B 44 24 28 8B 80 48 07 00 00 EB 08 48 8B 44 24 40 8B 40 10 24 03 88 41 50", 0},
+    {"tag_b_match", "0F B6 44 24 28 33 C3 A8 03 0F 94 C0 48 8B 8C 24 E0 00 00 00", 0},
 };
 enum { S_CSS, S_CSS_VP, S_CSS_SINGLE, S_GVU, S_PRESENT, S_LIMITER, S_GMU, S_SETRECTS, S_MVI, S_MAINRECT, S_VIEWMODES, S_WNDPROC, S_FINAL, S_VSPOLL, S_GRCALL, S_PPOPT,
        S_CULLMASK, S_SCRATCH, S_SCRATCHRESET, S_HALFRES, S_CLOUDPICK, S_LIGHTHIST, S_GEOMW, S_CLOUDJOB, S_CLOUDRENDER, S_RECTDRAW, S_PIX2VIEW,
-       S_CLOUDMARCH, S_CLOUDRESOLVE, S_CLOUDCOPY, S_CLOUDPIXRECT, S_CLOUDCS, S_CLOUDDISPATCH, S_LCGATE, S_OCCLUSION, S_VPSET, S_SCISSOR, S_BATCHCALL, S_FWDCOPY, S_SHAFTGATE, S_SHAFTRSB, S_INSCATTER, S_INSCATTERDISP, S_SHAFTORTHO, S_SHAFTP2W, S_SHAFTLIGHT, S_FULLRECT, S_CLOUDKEY, S_RTDESC, S_CLOUDREPROJ, S_TILEGATE1, S_TILEGATE2, S_TILEGATE3, S_VIEWCONST, S_FXBYTES, S_VIEWCB, S_INSCB, S_TILEVIS, S_FORCESUBJ, S_GAMESTATE2, S_SUBJCHECK, S_CAMEVENT, S_LCIDXPASS, S_CUBEIDXPASS, S_LCIDXBOX, S_CUBEIDXBOX, S_SETVPSC, S_VOLPASS, S_HALFDEPTHMESH, S_VOLCLEAR, S_INTROLOGO, S_ENTITYUPD, S_INTROTICK, S_STREAMBUDGET, S_SUNVIEWCALL, S_SPOTSHA, S_SPOTSHB, S_FWDVIEWS, S_FWDCOPYCALL, S_LIGHT1, S_SEQUPD, S_SEQLOCMOVER, S_GETPLAYER, S_PHYSCALL, S_REPUPD, S_REPBLEND, S_REPINTERP, S_ENTPRE, S_MRBLEND, S_MODELCUR, S_MENURENDER, S_SKINBLEND, S_SKINLAYOUT, S_POSEBLEND, S_LSVIEW, S_LSCTX, S_COUNT };
+       S_CLOUDMARCH, S_CLOUDRESOLVE, S_CLOUDCOPY, S_CLOUDPIXRECT, S_CLOUDCS, S_CLOUDDISPATCH, S_LCGATE, S_OCCLUSION, S_VPSET, S_SCISSOR, S_BATCHCALL, S_FWDCOPY, S_SHAFTGATE, S_SHAFTRSB, S_INSCATTER, S_INSCATTERDISP, S_SHAFTORTHO, S_SHAFTP2W, S_SHAFTLIGHT, S_FULLRECT, S_CLOUDKEY, S_RTDESC, S_CLOUDREPROJ, S_TILEGATE1, S_TILEGATE2, S_TILEGATE3, S_VIEWCONST, S_FXBYTES, S_VIEWCB, S_INSCB, S_TILEVIS, S_FORCESUBJ, S_GAMESTATE2, S_SUBJCHECK, S_CAMEVENT, S_LCIDXPASS, S_CUBEIDXPASS, S_LCIDXBOX, S_CUBEIDXBOX, S_SETVPSC, S_VOLPASS, S_HALFDEPTHMESH, S_VOLCLEAR, S_INTROLOGO, S_ENTITYUPD, S_INTROTICK, S_STREAMBUDGET, S_SUNVIEWCALL, S_SPOTSHA, S_SPOTSHB, S_FWDVIEWS, S_FWDCOPYCALL, S_LIGHT1, S_SEQUPD, S_SEQLOCMOVER, S_GETPLAYER, S_PHYSCALL, S_REPUPD, S_REPBLEND, S_REPINTERP, S_ENTPRE, S_MRBLEND, S_MODELCUR, S_MENURENDER, S_SKINBLEND, S_SKINLAYOUT, S_POSEBLEND, S_LSVIEW, S_LSCTX, S_D3DFATAL, S_EFFCOUNT, S_EFFUPD, S_EFFUPD2, S_EFFMATCH, S_FWDSORT, S_ITEMADD, S_PARTSUB, S_SEENUPD, S_VISWALK, S_MAINONLYA, S_MAINONLYB, S_MAINONLYC, S_CHIRALW, S_CHIRALM, S_TAGAW, S_TAGAM, S_TAGBW1, S_TAGBW2, S_TAGBM, S_COUNT };
 static uint8_t* Rip(uint8_t* ins, int dispOff, int insLen) { return ins + insLen + *reinterpret_cast<int32_t*>(ins + dispOff); }
 
 // Globals resolved from the signatures (HOOK_MAP sections 2, 6, 8 and 10).
@@ -327,6 +373,19 @@ static uint8_t** g_pRenderSystem = nullptr;
 static uint32_t* g_pPpMask = nullptr;
 static int32_t* g_pMainViewIndex = nullptr;
 static uint8_t** g_pViewModes = nullptr;
+static int g_mode0Fix = 0, g_mode0Seen = 0; static volatile LONG c_mode0Fixed = 0;  // build 286 lab
+static volatile LONG g_vpDump = 0;
+static int g_mirrorMono = 0; static volatile LONG g_mirrorActive = 0, c_mirrorScenes = 0;  // build 286 lab
+// Build 288 lab, mirrormono 2 or 3 (MirrorStereo): while the sink mirror owns view 0, view 1 draws the left and right eye in turn
+// (one eye per tick, in the right half); the other eye keeps its last picture and pose (alternate eye, no rebuild). 2: view 0
+// (the reflection) gets the same eye's camera as view 1; 3: view 0 keeps the left eye's camera. Per-eye DLSS on the right half.
+static int g_mirParity = 0;
+static int g_pivotPitch = 2;  // build 290 [Fix] PivotPitch, see PivotDetect
+static volatile LONG g_pivotOn = 0, c_pivotOn = 0;
+static volatile LONG c_mirEye[2] = {};
+static bool MirStereo();
+static int32_t g_mirrorRects[8] = {};
+static int g_rectFix = 0; static volatile LONG c_rectFixed = 0;  // build 286 lab: the game put its own two rectangles back (private room sink: both full width)  // build 286 lab: log every viewport and its rectangles once per request
 static uint8_t* g_pFxDirty = nullptr;
 static uint8_t* g_pFxAo = nullptr;  // four bytes: AO, SSR, DoF, motion blur
 
@@ -355,6 +414,7 @@ static volatile int g_forceFocus = 1;   // keep the game's "active app" flag at 
 static volatile int g_freeze = 0;
 static uint8_t* g_module = nullptr;  // the game module (clocks, pause count)
 static int g_rectsFor = -1;               // views the rectangles are set for (2 = stereo, 3 = alternate eye: one view in the left half)
+static bool MirStereo() { return g_rectsFor == 2 && g_mirrorActive && g_mirrorMono >= 2; }  // build 288 lab
 // Alternate eye (Phase 3 step 2, RESTEREO_PLAN.md, lab only): one view per tick, drawn in the left half with the left and right
 // eye's camera in turn; the other eye goes to the headset with its last picture and the pose it was drawn with. Lab alteye 0|1.
 static volatile int g_altEye = 0;
@@ -485,10 +545,143 @@ static uint64_t UsNow() { return static_cast<uint64_t>(Now() * 1e6); }
 static std::atomic<ID3D12Resource*> g_watch[4];   // 0 scene, 1 UI, 2 DLSS depth, 3 DLSS motion vectors (build 63)
 static std::atomic<uint32_t> g_watchState[4];
 static std::atomic<uint32_t> g_watchSeen[4];
+// GPU breadcrumbs (build 267, Steve's RigA DEVICE_HUNG on build 265; DRED makes the game quit at start, build 266). At the first
+// command each of the frame's 28 render jobs records into a command list (and every 64th draw or dispatch after that), the mod
+// writes a running number into a small readback buffer with WriteBufferImmediate: one value when the GPU reaches the command
+// (MARKER_IN) and one when everything before it has finished (MARKER_OUT), one pair per queue type (direct, compute). A table on
+// the CPU says which job, frame and command list each number belongs to. When the game stops on a failed D3D12 call, the last
+// numbers the GPU wrote say which job it was in. [Fix] GpuBreadcrumbs: 0 off, 1 in and out (default), 2 in only.
+static ID3D12Device* volatile g_gameDev = nullptr;   // build 266: the game's device (first one seen making pipelines)
+static int g_bcMode = 1;
+static ID3D12Resource* g_bcBuf = nullptr;
+static volatile uint32_t* g_bcCpu = nullptr;
+static D3D12_GPU_VIRTUAL_ADDRESS g_bcVa = 0;
+static volatile LONG g_bcState = 0;                   // 0 not made, 1 making, 2 ready, 3 failed
+static std::atomic<uint32_t> g_bcId{0};
+static std::atomic<uint64_t> c_bcMarks{0};
+static std::atomic<uint64_t> g_bcFrame{0};
+struct BcRec { uint32_t id; uint16_t job; uint8_t type; uint8_t why; uint32_t draws; uint32_t frame; void* list; };
+static const uint32_t kBcRecs = 1u << 16;
+static BcRec g_bcRecs[kBcRecs];
+static thread_local int t_bcJob = 0;                  // job number + 1 while a hooked job runs on this thread
+static thread_local uint32_t t_bcJobSerial = 0;
+static thread_local void* t_bcList = nullptr;
+static thread_local ID3D12GraphicsCommandList2* t_bcList2 = nullptr;
+static thread_local uint32_t t_bcListSerial = 0, t_bcDraws = 0;
+static thread_local uint8_t t_bcType = 0xff;
+static std::atomic<uint32_t> g_bcJobSerial{0};
+static const char* const kBcJobNames[28] = {"PrepareLightRendering", "IndirectLightingPrepare", "ShadowPrepare", "SunRender", "ClearGBuffer",
+    "ForwardSorter", "PrioritizeLights", "LightSampling", "VolumeLightAmountPass", "DeferredLightProbesPass", "RenderLights", "BlurVolumeLightBuffer",
+    "ApplyEnvironmentInteraction", "BlendCubemaps", "RenderReflection", "LightCompose", "ApplyColorize", "RenderDistantCubemap",
+    "FullResCustomForwardPass", "FullResForwardPass", "FullResForwardBackgroundPass", "DrawDownscaledForward", "FullResForwardForegroundPass",
+    "RenderLightShafts", "RenderCloudsAndAurora", "ViewportRenderTextureStoreJob", "MeshPaintRender", "WaterSurfaceRefRender"};
+static const uint32_t kBcJobRva[28] = {0x1cf69a0, 0x1cf67f0, 0x1cf7730, 0x1cf78a0, 0x1cf58b0, 0x1cf60b0, 0x1cf6af0, 0x1cf6a00, 0x1cf7c10, 0x1cf5ac0,
+    0x1cf7430, 0x1cf5810, 0x1cf5650, 0x1cf56c0, 0x1cf7500, 0x1cf7030, 0x1cf5480, 0x1cf6f50, 0x1cf6100, 0x1cf67c0, 0x1cf6130, 0x1cf5d50, 0x1cf64b0,
+    0x1cf72d0, 0x1cf6cf0, 0x1cf7a20, 0x1cf6a90, 0x1cf7c70};
+static void BcMake() {
+    ID3D12Device* d = g_gameDev;
+    if (!d || InterlockedCompareExchange(&g_bcState, 1, 0) != 0) return;
+    D3D12_HEAP_PROPERTIES hp{}; hp.Type = D3D12_HEAP_TYPE_READBACK;
+    D3D12_RESOURCE_DESC rd{}; rd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER; rd.Width = 4096; rd.Height = 1; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
+    rd.SampleDesc.Count = 1; rd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+    ID3D12Resource* r = nullptr;
+    void* cpu = nullptr;
+    if (SUCCEEDED(d->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, __uuidof(ID3D12Resource), reinterpret_cast<void**>(&r))) && r &&
+        SUCCEEDED(r->Map(0, nullptr, &cpu)) && cpu) {
+        g_bcBuf = r; g_bcCpu = static_cast<volatile uint32_t*>(cpu); g_bcVa = r->GetGPUVirtualAddress();
+        InterlockedExchange(&g_bcState, 2);
+        Log("GPUMARK breadcrumb buffer made (mode %d, readback, GPU address 0x%llx)", g_bcMode, (unsigned long long)g_bcVa);
+    } else { if (r) r->Release(); InterlockedExchange(&g_bcState, 3); Log("GPUMARK could not make the breadcrumb buffer: off"); }
+}
+static void BcMark(ID3D12GraphicsCommandList* l, uint8_t why) {
+    if (!t_bcJob || !g_bcMode) return;
+    const bool newSeg = l != t_bcList || t_bcListSerial != t_bcJobSerial;
+    if (newSeg) {
+        if (t_bcList2 && l != t_bcList) { t_bcList2->Release(); t_bcList2 = nullptr; }
+        if (l != t_bcList) {
+            t_bcList = l;
+            const D3D12_COMMAND_LIST_TYPE ty = l->GetType();
+            t_bcType = ty == D3D12_COMMAND_LIST_TYPE_DIRECT ? 0 : ty == D3D12_COMMAND_LIST_TYPE_COMPUTE ? 1 : 0xff;
+            if (t_bcType != 0xff && FAILED(l->QueryInterface(__uuidof(ID3D12GraphicsCommandList2), reinterpret_cast<void**>(&t_bcList2)))) t_bcList2 = nullptr;
+        }
+        t_bcListSerial = t_bcJobSerial; t_bcDraws = 0;
+    } else if (why == 0 || (++t_bcDraws & 63) != 0) return;
+    if (!t_bcList2 || t_bcType == 0xff) return;
+    if (g_bcState != 2) { if (g_bcState == 0) BcMake(); if (g_bcState != 2) return; }
+    const uint32_t id = g_bcId.fetch_add(1) + 1;
+    BcRec& rc = g_bcRecs[id & (kBcRecs - 1)];
+    rc.job = uint16_t(t_bcJob - 1); rc.type = t_bcType; rc.why = newSeg ? 0 : 1; rc.draws = t_bcDraws; rc.frame = uint32_t(g_bcFrame.load(std::memory_order_relaxed)); rc.list = l;
+    rc.id = id;
+    D3D12_WRITEBUFFERIMMEDIATE_PARAMETER prm[2];
+    D3D12_WRITEBUFFERIMMEDIATE_MODE md[2];
+    prm[0].Dest = g_bcVa + t_bcType * 8; prm[0].Value = id; md[0] = D3D12_WRITEBUFFERIMMEDIATE_MODE_MARKER_IN;
+    prm[1].Dest = g_bcVa + t_bcType * 8 + 4; prm[1].Value = id; md[1] = D3D12_WRITEBUFFERIMMEDIATE_MODE_MARKER_OUT;
+    t_bcList2->WriteBufferImmediate(g_bcMode == 2 ? 1 : 2, prm, md);
+    c_bcMarks.fetch_add(1, std::memory_order_relaxed);
+}
+static void BcLogRec(const char* what, uint32_t id) {
+    const BcRec& r = g_bcRecs[id & (kBcRecs - 1)];
+    if (!id) { Log("GPUMARK   %s: none", what); return; }
+    if (r.id != id) { Log("GPUMARK   %s: number %u (no longer in the table)", what, id); return; }
+    Log("GPUMARK   %s: number %u = job %s, %s, frame %u, list %p, after %u draws/dispatches", what, id, r.job < 28 ? kBcJobNames[r.job] : "?",
+        r.why == 0 ? "job's first command" : "mid job", r.frame, r.list, r.draws);
+}
+static void BcReport() {
+    if (g_bcState != 2 || !g_bcCpu) { Log("GPUMARK no breadcrumbs (mode %d, state %ld)", g_bcMode, g_bcState); return; }
+    const uint32_t newest = g_bcId.load();
+    Log("GPUMARK breadcrumbs at the stop: CPU frame %llu, newest number recorded %u", (unsigned long long)g_bcFrame.load(), newest);
+    for (int t = 0; t < 2; ++t) {
+        const uint32_t in = g_bcCpu[t * 2], out = g_bcCpu[t * 2 + 1];
+        Log("GPUMARK %s queue: GPU reached %u, finished everything before %u", t ? "compute" : "direct", in, out);
+        BcLogRec("reached (MARKER_IN)", in);
+        BcLogRec("finished before (MARKER_OUT)", out);
+        // what the GPU was in: the records after the finished marker, same list, up to a few
+        if (out && g_bcRecs[out & (kBcRecs - 1)].id == out) {
+            void* lst = g_bcRecs[out & (kBcRecs - 1)].list;
+            int shown = 0;
+            for (uint32_t k = out + 1; k <= newest && k < out + 4096 && shown < 3; ++k) {
+                const BcRec& r = g_bcRecs[k & (kBcRecs - 1)];
+                if (r.id == k && r.list == lst && r.type == t) { BcLogRec("next on that list", k); ++shown; }
+            }
+        }
+    }
+}
+// The clouds job (RenderCloudsAndAurora, exe+0x1cf6cf0) is also the cloud fix's clouds_job_run hook. The breadcrumb hook goes in
+// first, so that hook failed (MH_ERROR_ALREADY_CREATED) in builds 267 and 268 and the cloud march per eye never ran (CLOUDS
+// "no view" every frame, a different sky in each eye). The breadcrumb hook now records the job for the cloud fix too.
+static uint8_t* g_cloudJob = nullptr;
+template <int I> struct BcJob {
+    static void* (__fastcall* orig)(void*, void*, void*, void*);
+    static void* __fastcall Run(void* a, void* b, void* c, void* d) {
+        const int saved = t_bcJob; const uint32_t savedSerial = t_bcJobSerial;
+        t_bcJob = I + 1; t_bcJobSerial = g_bcJobSerial.fetch_add(1) + 1;
+        if constexpr (I == 24) g_cloudJob = static_cast<uint8_t*>(a);
+        void* r = orig(a, b, c, d);
+        t_bcJob = saved; t_bcJobSerial = savedSerial;
+        return r;
+    }
+};
+template <int I> void* (__fastcall* BcJob<I>::orig)(void*, void*, void*, void*) = nullptr;
+template <int... Is> static void BcHookAll(std::integer_sequence<int, Is...>, int& ok) {
+    ((ok += (MH_CreateHook(g_base + kBcJobRva[Is], reinterpret_cast<void*>(&BcJob<Is>::Run), reinterpret_cast<void**>(&BcJob<Is>::orig)) == MH_OK &&
+             MH_EnableHook(g_base + kBcJobRva[Is]) == MH_OK) ? 1 : 0), ...);
+}
+static void BcInstall() {
+    g_bcMode = IniInt(L"Fix", L"GpuBreadcrumbs", 1);
+    if (!g_bcMode) { Log("GPUMARK breadcrumbs off ([Fix] GpuBreadcrumbs 0)"); return; }
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(g_base + reinterpret_cast<IMAGE_DOS_HEADER*>(g_base)->e_lfanew);
+    if (nt->FileHeader.TimeDateStamp != 0x65b642b2) { g_bcMode = 0; Log("GPUMARK exe time stamp %08lx is not 1.0.0.4's: breadcrumbs off", nt->FileHeader.TimeDateStamp); return; }
+    for (uint32_t rva : kBcJobRva) if (g_base[rva - 1] != 0xCC && g_base[rva - 1] != 0xC3 && g_base[rva - 1] != 0x90) { g_bcMode = 0; Log("GPUMARK job at exe+0x%x does not look like a function start: off", rva); return; }
+    int ok = 0;
+    BcHookAll(std::make_integer_sequence<int, 28>{}, ok);
+    Log("GPUMARK breadcrumbs mode %d (1 in and out, 2 in only): %d of 28 render jobs hooked", g_bcMode, ok);
+}
+
 static std::atomic<int> g_watchLogged{0};
 using FnBarrier = void(STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, UINT, const D3D12_RESOURCE_BARRIER*);
 static FnBarrier o_barrier;
 static void STDMETHODCALLTYPE H_Barrier(ID3D12GraphicsCommandList* l, UINT n, const D3D12_RESOURCE_BARRIER* b) {
+    if (t_bcJob) BcMark(l, 0);
     ID3D12Resource* w0 = g_watch[0].load(std::memory_order_relaxed), *w1 = g_watch[1].load(std::memory_order_relaxed);
     ID3D12Resource* w2 = g_watch[2].load(std::memory_order_relaxed), *w3 = g_watch[3].load(std::memory_order_relaxed);
     if (w0 || w1 || w2 || w3) {
@@ -527,14 +720,21 @@ static volatile LONG g_drawCap = 0, g_drawSkipN = 0;
 static bool DrawProbeHit(void* ret, UINT verts, UINT inst, bool idx);
 static volatile LONG g_wholeVp = 0;  // lab (build 166): small indexed draws with a whole two-eye viewport -> 1 the eye of the last eye-sized viewport, 2 skipped
 static bool WholeVpDraw(ID3D12GraphicsCommandList* l, UINT a, UINT b, UINT c, INT d, UINT e);
+static volatile LONG g_rootOn = 0;  // build 280: root binding probe / BT fix active (lab rootlog, [Fix] BtBothEyes)
+static void RootDrawSeen(ID3D12GraphicsCommandList* l, void* ret, int kind);
+static bool BtExecInd(ID3D12GraphicsCommandList* l, ID3D12CommandSignature* s, UINT n, ID3D12Resource* a, UINT64 b, ID3D12Resource* c, UINT64 d, void* ret);
 static void STDMETHODCALLTYPE H_Draw(ID3D12GraphicsCommandList* l, UINT a, UINT b, UINT c, UINT d) {
     InterlockedIncrement64(&c_draw);
+    if (t_bcJob) BcMark(l, 1);
     if ((g_drawCap | g_drawSkipN) && DrawProbeHit(_ReturnAddress(), a, b, false)) return;
+    if (g_rootOn) RootDrawSeen(l, _ReturnAddress(), 0);
     o_draw(l, a, b, c, d);
 }
 static void STDMETHODCALLTYPE H_DrawIdx(ID3D12GraphicsCommandList* l, UINT a, UINT b, UINT c, INT d, UINT e) {
     InterlockedIncrement64(&c_drawIdx);
+    if (t_bcJob) BcMark(l, 1);
     if ((g_drawCap | g_drawSkipN) && DrawProbeHit(_ReturnAddress(), a, b, true)) return;
+    if (g_rootOn) RootDrawSeen(l, _ReturnAddress(), 1);
     if (g_wholeVp && WholeVpDraw(l, a, b, c, d, e)) return;
     o_drawIdx(l, a, b, c, d, e);
 }
@@ -545,6 +745,7 @@ static std::atomic<int> g_censusN{0};
 static std::atomic<int> g_censusState{0};  // 0 off, 1 armed (starts at the next Present), 2 recording, 3 done
 static void STDMETHODCALLTYPE H_Dispatch(ID3D12GraphicsCommandList* l, UINT a, UINT b, UINT c) {
     InterlockedIncrement64(&c_dispatch);
+    if (t_bcJob) BcMark(l, 1);
     if (g_censusState.load(std::memory_order_relaxed) == 2) {
         const int i = g_censusN.fetch_add(1);
         if (i < 2048) {
@@ -554,7 +755,13 @@ static void STDMETHODCALLTYPE H_Dispatch(ID3D12GraphicsCommandList* l, UINT a, U
     }
     o_dispatch(l, a, b, c);
 }
-static void STDMETHODCALLTYPE H_ExecInd(ID3D12GraphicsCommandList* l, ID3D12CommandSignature* s, UINT n, ID3D12Resource* a, UINT64 b, ID3D12Resource* c, UINT64 d) { InterlockedIncrement64(&c_execInd); o_execInd(l, s, n, a, b, c, d); }
+// Lab (build 277b): ExecuteIndirect in the draw census and drawskip (recorded as verts 0, inst = max command count; Steve's BTs are in no plain draw).
+static void STDMETHODCALLTYPE H_ExecInd(ID3D12GraphicsCommandList* l, ID3D12CommandSignature* s, UINT n, ID3D12Resource* a, UINT64 b, ID3D12Resource* c, UINT64 d) {
+    InterlockedIncrement64(&c_execInd); if (t_bcJob) BcMark(l, 1);
+    if ((g_drawCap | g_drawSkipN) && DrawProbeHit(_ReturnAddress(), 0, n, false)) return;
+    if (g_rootOn) { RootDrawSeen(l, _ReturnAddress(), 2); if (BtExecInd(l, s, n, a, b, c, d, _ReturnAddress())) return; }
+    o_execInd(l, s, n, a, b, c, d);
+}
 
 // GPU time per frame: a timestamp either side of each submission on the game's queue, read back a few frames later, never waited on.
 static std::atomic<ID3D12CommandQueue*> g_gameQueue{nullptr};
@@ -693,40 +900,275 @@ static void DumpPs(void* pso, const void* bytes, size_t n) {
     CloseHandle(f);
     InterlockedIncrement(&c_psoDumped);
 }
+// Build 264: pipeline watch. The game makes its pipelines at draw time (exe+0x1955fb0 -> exe+0x1993060, ID3D12Device2::
+// CreatePipelineState, stream desc 0x308 bytes) and stops with "Dx12-ErrorCode 0x80070057" (exe+0x18f7ce0 writes to address 0)
+// when one fails twice. A player's Native crash with the scanner is exactly that (error.txt stack, RE_NOTES 2026-12-20). The
+// creation hooks are in at start (cost only at pipeline creation): every failure is logged with what the pipeline asked for,
+// and with [Fix] PipelineRescue=1 (live `psorescue 0|1`) the mod tries a few plain variants and hands the game the first one
+// the driver accepts, so a bad pipeline draws something instead of ending the game. `psolog N` logs the next N creations.
+// Build 277: the mod rewrites root signatures' static samplers for High-res textures (H_CreateRootSig). Steve's BT capture crash
+// on 276 (RigA 2026-12-21 12:34) was a stream pipeline refused with E_INVALIDARG for every plain variant. So the game's own root
+// signature is also made beside each rewritten one, and the first rescue try puts it back into a refused pipeline. The failure
+// line now says whether the root signature was the mod's and lists the shaders' DXBC parts (an embedded RTS0 must match it).
+struct RootPair { void* mine; void* game; uint32_t ver; };
+static SRWLOCK g_rootLock = SRWLOCK_INIT;
+static std::vector<RootPair> g_rootPairs;
+#include "nothing_shaders.inc"
+static volatile LONG g_psoFailAll = 0;  // lab `psofailall N`: like psofail, and the rescue goes straight to the last resort (draw nothing)
+static thread_local bool t_psoForcedAll = false;
+static volatile LONG g_psoFailForce = 0;  // lab `psofail N`: the next N pipelines with a rewritten root signature are refused on purpose (rescue test)
+static bool RootGame(void* mine, void** game, uint32_t* ver) {
+    bool ok = false;
+    AcquireSRWLockShared(&g_rootLock);
+    for (auto& r : g_rootPairs) if (r.mine == mine) { if (game) *game = r.game; if (ver) *ver = r.ver; ok = true; break; }
+    ReleaseSRWLockShared(&g_rootLock);
+    return ok;
+}
+static void DxbcParts(const D3D12_SHADER_BYTECODE& b, char* o, size_t n) {
+    o[0] = 0;
+    __try {
+        const uint8_t* p = static_cast<const uint8_t*>(b.pShaderBytecode);
+        if (!p || b.BytecodeLength < 32 || memcmp(p, "DXBC", 4) != 0) { strcpy_s(o, n, p ? "not DXBC" : "none"); return; }
+        const uint32_t cnt = *reinterpret_cast<const uint32_t*>(p + 28);
+        int k = 0;
+        for (uint32_t i = 0; i < cnt && i < 16 && 32 + i * 4 + 4 <= b.BytecodeLength; ++i) {
+            const uint32_t off = *reinterpret_cast<const uint32_t*>(p + 32 + i * 4);
+            if (off + 8 > b.BytecodeLength) break;
+            k += sprintf_s(o + k, n - k, "%s%.4s", i ? "," : "", reinterpret_cast<const char*>(p + off));
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { strcpy_s(o, n, "faulted"); }
+}
+struct PsoInfo {
+    void* root = nullptr; uint32_t vs = 0, ps = 0, gs = 0, hs = 0, ds = 0; UINT numRt = 0; DXGI_FORMAT rt[8] = {}; DXGI_FORMAT dsv = DXGI_FORMAT_UNKNOWN;
+    UINT samples = 0, quality = 0; bool blend[8] = {}; bool alphaToCov = false, indepBlend = false, logicOp = false; UINT writeMask[8] = {};
+    BOOL depth = 0; UINT depthWrite = 0; BOOL stencil = 0; UINT viewInst = 0; size_t cached = 0; UINT flags = 0; UINT topo = 0; UINT cons = 0; UINT forcedSamples = 0;
+    UINT inputs = 0; UINT unknownTypes = 0; int lastType = -1;
+    char vsParts[80] = {}, psParts[80] = {};
+    char types[96] = {}; int nTypes = 0; const void* ilPtr = nullptr; bool hasIl = false;
+};
+static volatile LONG c_psoFail = 0, c_psoRescued = 0, g_psoLogLeft = 0;
+static int g_psoRescue = 2;
+static uint32_t BcHash(const D3D12_SHADER_BYTECODE& b) { return b.pShaderBytecode && b.BytecodeLength ? PsHashOf(b.pShaderBytecode, b.BytecodeLength) : 0; }
+// Walks a pipeline state stream. Each subobject is { type; inner } aligned to a pointer; inner sits at its own alignment.
+template <class F> static bool PsoWalk(const D3D12_PIPELINE_STATE_STREAM_DESC* sd, F&& f) {
+    uint8_t* p = static_cast<uint8_t*>(sd->pPipelineStateSubobjectStream);
+    uint8_t* end = p + sd->SizeInBytes;
+    while (p + 4 <= end) {
+        const uint32_t type = *reinterpret_cast<uint32_t*>(p);
+        size_t sz = 0, al = 4;
+        switch (type) {
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE: sz = 8; al = 8; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DS:
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_HS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_GS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CS:
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_AS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_MS: sz = sizeof(D3D12_SHADER_BYTECODE); al = 8; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_STREAM_OUTPUT: sz = sizeof(D3D12_STREAM_OUTPUT_DESC); al = 8; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_BLEND: sz = sizeof(D3D12_BLEND_DESC); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_SAMPLE_MASK: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER: sz = sizeof(D3D12_RASTERIZER_DESC); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL: sz = sizeof(D3D12_DEPTH_STENCIL_DESC); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT: sz = sizeof(D3D12_INPUT_LAYOUT_DESC); al = 8; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_IB_STRIP_CUT_VALUE: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PRIMITIVE_TOPOLOGY: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RENDER_TARGET_FORMATS: sz = sizeof(D3D12_RT_FORMAT_ARRAY); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL_FORMAT: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_SAMPLE_DESC: sz = sizeof(DXGI_SAMPLE_DESC); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_NODE_MASK: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CACHED_PSO: sz = sizeof(D3D12_CACHED_PIPELINE_STATE); al = 8; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_FLAGS: sz = 4; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL1: sz = sizeof(D3D12_DEPTH_STENCIL_DESC1); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VIEW_INSTANCING: sz = sizeof(D3D12_VIEW_INSTANCING_DESC); al = 8; break;
+        default: return false;  // unknown type: sizes after it are unknown
+        }
+        uint8_t* inner = p + ((4 + al - 1) & ~(al - 1));
+        if (inner + sz > end) return false;
+        f(type, inner);
+        p += ((inner - p) + sz + 7) & ~size_t(7);
+    }
+    return true;
+}
+static void PsoReadInner(const D3D12_PIPELINE_STATE_STREAM_DESC* sd, PsoInfo& o) {
+    const bool ok = PsoWalk(sd, [&](uint32_t t, uint8_t* x) {
+        o.lastType = int(t);
+        if (o.nTypes < 30) o.nTypes += sprintf_s(o.types + o.nTypes, sizeof(o.types) - o.nTypes, "%s%u", o.nTypes ? "," : "", t);
+        switch (t) {
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE: o.root = *reinterpret_cast<void**>(x); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS: o.vs = BcHash(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x)); DxbcParts(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x), o.vsParts, sizeof(o.vsParts)); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS: o.ps = BcHash(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x)); DxbcParts(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x), o.psParts, sizeof(o.psParts)); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_GS: o.gs = BcHash(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x)); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_HS: o.hs = BcHash(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x)); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DS: o.ds = BcHash(*reinterpret_cast<D3D12_SHADER_BYTECODE*>(x)); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_BLEND: {
+            const auto* b = reinterpret_cast<D3D12_BLEND_DESC*>(x);
+            o.alphaToCov = b->AlphaToCoverageEnable; o.indepBlend = b->IndependentBlendEnable;
+            for (int i = 0; i < 8; ++i) { o.blend[i] = b->RenderTarget[i].BlendEnable != 0; o.writeMask[i] = b->RenderTarget[i].RenderTargetWriteMask; if (b->RenderTarget[i].LogicOpEnable) o.logicOp = true; }
+            break;
+        }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER: { const auto* r = reinterpret_cast<D3D12_RASTERIZER_DESC*>(x); o.cons = r->ConservativeRaster; o.forcedSamples = r->ForcedSampleCount; break; }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL: { const auto* d = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC*>(x); o.depth = d->DepthEnable; o.depthWrite = d->DepthWriteMask; o.stencil = d->StencilEnable; break; }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL1: { const auto* d = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC1*>(x); o.depth = d->DepthEnable; o.depthWrite = d->DepthWriteMask; o.stencil = d->StencilEnable; break; }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT: o.inputs = reinterpret_cast<D3D12_INPUT_LAYOUT_DESC*>(x)->NumElements; o.ilPtr = reinterpret_cast<D3D12_INPUT_LAYOUT_DESC*>(x)->pInputElementDescs; o.hasIl = true; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PRIMITIVE_TOPOLOGY: o.topo = *reinterpret_cast<UINT*>(x); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RENDER_TARGET_FORMATS: { const auto* a = reinterpret_cast<D3D12_RT_FORMAT_ARRAY*>(x); o.numRt = a->NumRenderTargets; for (int i = 0; i < 8; ++i) o.rt[i] = a->RTFormats[i]; break; }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL_FORMAT: o.dsv = *reinterpret_cast<DXGI_FORMAT*>(x); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_SAMPLE_DESC: { const auto* s = reinterpret_cast<DXGI_SAMPLE_DESC*>(x); o.samples = s->Count; o.quality = s->Quality; break; }
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CACHED_PSO: o.cached = reinterpret_cast<D3D12_CACHED_PIPELINE_STATE*>(x)->CachedBlobSizeInBytes; break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_FLAGS: o.flags = *reinterpret_cast<UINT*>(x); break;
+        case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VIEW_INSTANCING: o.viewInst = reinterpret_cast<D3D12_VIEW_INSTANCING_DESC*>(x)->ViewInstanceCount; break;
+        }
+    });
+    if (!ok) o.unknownTypes = 1;
+}
+static void PsoRead(const D3D12_PIPELINE_STATE_STREAM_DESC* sd, PsoInfo& o) {
+    __try { PsoReadInner(sd, o); } __except (EXCEPTION_EXECUTE_HANDLER) { o.unknownTypes = 2; }
+}
+static void PsoStack(char* st, size_t n, int skip) {
+    void* fr[16] = {};
+    const USHORT nf = RtlCaptureStackBackTrace(skip, 16, fr, nullptr);
+    int o = 0; st[0] = 0;
+    for (USHORT i = 0; i < nf && o < int(n) - 20; ++i) {
+        const uintptr_t a = uintptr_t(fr[i]), b = uintptr_t(g_base);
+        if (a > b && a < b + 0x9000000) o += sprintf_s(st + o, n - o, " %llx", (unsigned long long)(a - b));
+    }
+}
+static void PsoLogInfo(const char* what, HRESULT hr, const PsoInfo& i, const char* st) {
+    char rts[160]; int o = 0; rts[0] = 0;
+    for (UINT k = 0; k < i.numRt && k < 8; ++k) o += sprintf_s(rts + o, sizeof(rts) - o, " %u%s/%x", unsigned(i.rt[k]), i.blend[k] ? "b" : "", i.writeMask[k]);
+    Log("PSO %s hr %08lx: vs %08x ps %08x gs %08x hs %08x ds %08x root %p | rt %u:%s | dsv %u depth %d write %u stencil %d | samples %u q %u forced %u | a2c %d indep %d logic %d cons %u | inputs %u topo %u flags %#x viewinst %u cached %zu | parse %s",
+        what, (unsigned long)hr, i.vs, i.ps, i.gs, i.hs, i.ds, i.root, i.numRt, rts, unsigned(i.dsv), i.depth, i.depthWrite, i.stencil, i.samples, i.quality, i.forcedSamples,
+        int(i.alphaToCov), int(i.indepBlend), int(i.logicOp), i.cons, i.inputs, i.topo, i.flags, i.viewInst, i.cached, i.unknownTypes ? (i.unknownTypes == 2 ? "faulted" : "stopped at an unknown type") : "ok");
+    if (st && *st) Log("PSO %s stack:%s", what, st);
+    uint32_t ver = 0;
+    const bool mine = i.root && RootGame(i.root, nullptr, &ver);
+    Log("PSO %s stream types %s | input layout %s (elements %p)", what, i.types, i.hasIl ? "present" : "missing", i.ilPtr);
+    Log("PSO %s root signature %s%d | vs parts %s | ps parts %s", what, mine ? "rewritten by the mod (High-res textures), game's own version code " : "the game's own ",
+        mine ? int(ver) : -1, i.vsParts, i.psParts);
+}
+// One variant of the stream: v picks the change (9 = all of them). Returns whether anything was changed.
+static bool PsoVariantInner(D3D12_PIPELINE_STATE_STREAM_DESC* nd, int v) {
+    bool touched = false;
+    PsoWalk(nd, [&](uint32_t t, uint8_t* x) {
+        const bool all = v == 9;
+        if (v == 11) {  // last resort: the mod's empty shaders, nothing the game's shaders needed
+            switch (t) {
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE: { void* g = nullptr; if (RootGame(*reinterpret_cast<void**>(x), &g, nullptr) && g) *reinterpret_cast<void**>(x) = g; break; }
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS: *reinterpret_cast<D3D12_SHADER_BYTECODE*>(x) = {kNothingVs, sizeof(kNothingVs)}; touched = true; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS: *reinterpret_cast<D3D12_SHADER_BYTECODE*>(x) = {kNothingPs, sizeof(kNothingPs)}; touched = true; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_GS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_HS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DS:
+                *reinterpret_cast<D3D12_SHADER_BYTECODE*>(x) = {nullptr, 0}; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT: *reinterpret_cast<D3D12_INPUT_LAYOUT_DESC*>(x) = {nullptr, 0}; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_STREAM_OUTPUT: *reinterpret_cast<D3D12_STREAM_OUTPUT_DESC*>(x) = {}; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PRIMITIVE_TOPOLOGY: *reinterpret_cast<UINT*>(x) = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CACHED_PSO: *reinterpret_cast<D3D12_CACHED_PIPELINE_STATE*>(x) = {nullptr, 0}; break;
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VIEW_INSTANCING: { auto* vi = reinterpret_cast<D3D12_VIEW_INSTANCING_DESC*>(x); vi->ViewInstanceCount = 0; vi->pViewInstanceLocations = nullptr; break; }
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_BLEND: { auto* bl = reinterpret_cast<D3D12_BLEND_DESC*>(x); bl->AlphaToCoverageEnable = FALSE; for (auto& r : bl->RenderTarget) { r.BlendEnable = FALSE; r.LogicOpEnable = FALSE; } break; }
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER: { auto* r = reinterpret_cast<D3D12_RASTERIZER_DESC*>(x); r->ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF; r->ForcedSampleCount = 0; break; }
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL: { auto* ds = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC*>(x); ds->DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; ds->StencilEnable = FALSE; break; }
+            case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL1: { auto* ds = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC1*>(x); ds->DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; ds->StencilEnable = FALSE; break; }
+            }
+            return;
+        }
+        if (v == 10 && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE) { void* g = nullptr; if (RootGame(*reinterpret_cast<void**>(x), &g, nullptr) && g) { *reinterpret_cast<void**>(x) = g; touched = true; } }
+        if ((v == 0 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CACHED_PSO) { auto* c = reinterpret_cast<D3D12_CACHED_PIPELINE_STATE*>(x); if (c->CachedBlobSizeInBytes) { c->pCachedBlob = nullptr; c->CachedBlobSizeInBytes = 0; touched = true; } }
+        if ((v == 1 || v == 2 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_BLEND) {
+            auto* bl = reinterpret_cast<D3D12_BLEND_DESC*>(x);
+            for (auto& r : bl->RenderTarget) { if (r.BlendEnable) touched = true; r.BlendEnable = FALSE; if (v != 1) { if (r.LogicOpEnable) touched = true; r.LogicOpEnable = FALSE; } }
+            if (v != 1 && bl->AlphaToCoverageEnable) { bl->AlphaToCoverageEnable = FALSE; touched = true; }
+        }
+        if ((v == 3 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER) { auto* r = reinterpret_cast<D3D12_RASTERIZER_DESC*>(x); if (r->ConservativeRaster || r->ForcedSampleCount) touched = true; r->ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF; r->ForcedSampleCount = 0; }
+        if ((v == 4 || v == 5 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL) { auto* ds = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC*>(x); if (ds->DepthEnable || ds->StencilEnable) touched = true; ds->DepthEnable = FALSE; ds->DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; ds->StencilEnable = FALSE; }
+        if ((v == 4 || v == 5 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL1) { auto* ds = reinterpret_cast<D3D12_DEPTH_STENCIL_DESC1*>(x); if (ds->DepthEnable || ds->StencilEnable) touched = true; ds->DepthEnable = FALSE; ds->DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; ds->StencilEnable = FALSE; ds->DepthBoundsTestEnable = FALSE; }
+        if ((v == 5 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL_FORMAT) { auto* f = reinterpret_cast<DXGI_FORMAT*>(x); if (*f) touched = true; *f = DXGI_FORMAT_UNKNOWN; }
+        if ((v == 6 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_SAMPLE_DESC) { auto* s = reinterpret_cast<DXGI_SAMPLE_DESC*>(x); if (s->Count != 1 || s->Quality) touched = true; s->Count = 1; s->Quality = 0; }
+        if ((v == 7 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_FLAGS) { auto* f = reinterpret_cast<UINT*>(x); if (*f) touched = true; *f = 0; }
+        if ((v == 8 || all) && t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VIEW_INSTANCING) { auto* vi = reinterpret_cast<D3D12_VIEW_INSTANCING_DESC*>(x); if (vi->ViewInstanceCount) touched = true; vi->ViewInstanceCount = 0; vi->pViewInstanceLocations = nullptr; }
+    });
+    return touched;
+}
+static bool PsoVariant(D3D12_PIPELINE_STATE_STREAM_DESC* nd, int v) {
+    __try { return PsoVariantInner(nd, v); } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+// On a failure: the same stream with one plain change at a time; the first the driver accepts is logged (and returned with rescue on).
+static HRESULT PsoRescue(ID3D12Device* d, const D3D12_PIPELINE_STATE_STREAM_DESC* sd, REFIID id, void** out, const PsoInfo& info) {
+    static const char* kNames[] = {"no cached blob", "blend off", "blend off + logic op off + alpha to coverage off", "rasterizer plain (no conservative, no forced samples)",
+                                    "depth test off, depth write off, stencil off", "no depth format", "sample count 1", "flags 0", "no view instancing", "all of these",
+                                    "the game's own root signature (static samplers as the game made them)",
+                                    "draw nothing (last resort: the mod's empty shaders, the effect is missing)"};
+    static const int kOrder[] = {10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11};
+    const bool forcedAll = t_psoForcedAll;
+    t_psoForcedAll = false;
+    const uint8_t* src = static_cast<const uint8_t*>(sd->pPipelineStateSubobjectStream);
+    for (int v : kOrder) {
+        if (v == 11 && g_psoRescue < 2) continue;
+        if (forcedAll && v != 11) continue;
+        std::vector<uint8_t> b(src, src + sd->SizeInBytes);
+        D3D12_PIPELINE_STATE_STREAM_DESC nd{b.size(), b.data()};
+        if (!PsoVariant(&nd, v)) continue;
+        void* p = nullptr;
+        const HRESULT hr = o_createPso(d, &nd, id, &p);
+        Log("PSO rescue try \"%s\": hr %08lx", kNames[v], (unsigned long)hr);
+        if (SUCCEEDED(hr) && p) {
+            if (g_psoRescue && out) { *out = p; InterlockedIncrement(&c_psoRescued); Log("PSO rescued with \"%s\" (ps %08x): the game gets this pipeline instead of stopping", kNames[v], info.ps); return hr; }
+            static_cast<IUnknown*>(p)->Release();
+            return E_INVALIDARG;
+        }
+    }
+    return E_INVALIDARG;
+}
+static int g_psoFailDump = 0;  // [Lab] PsoFailDump (build 279)
+static void PsoFailDumpInner(const D3D12_PIPELINE_STATE_STREAM_DESC* sd) {
+    PsoWalk(sd, [&](uint32_t t, uint8_t* x) {
+        if (t != D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS && t != D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS) return;
+        const auto* bc = reinterpret_cast<D3D12_SHADER_BYTECODE*>(x);
+        if (!bc->pShaderBytecode || !bc->BytecodeLength) return;
+        wchar_t name[96];
+        swprintf_s(name, L"DeathStrandingVR_pso_%s_%08x.dxbc", t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS ? L"vs" : L"ps", BcHash(*bc));
+        if (FILE* f = _wfopen((g_dir + name).c_str(), L"wb")) { fwrite(bc->pShaderBytecode, 1, bc->BytecodeLength, f); fclose(f); Log("PSO failed shader written: %ls (%zu bytes)", name, size_t(bc->BytecodeLength)); }
+    });
+}
+static void PsoFailDump(const D3D12_PIPELINE_STATE_STREAM_DESC* sd) { __try { PsoFailDumpInner(sd); } __except (EXCEPTION_EXECUTE_HANDLER) {} }
+static void PsoDumpStream(const D3D12_PIPELINE_STATE_STREAM_DESC* sd, void* pso) {
+    __try {
+        PsoWalk(sd, [&](uint32_t t, uint8_t* x) { if (t == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS) { const auto* bc = reinterpret_cast<D3D12_SHADER_BYTECODE*>(x); DumpPs(pso, bc->pShaderBytecode, bc->BytecodeLength); } });
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
 static HRESULT STDMETHODCALLTYPE H_CreateGfxPso(ID3D12Device* d, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* desc, REFIID id, void** out) {
     const HRESULT hr = o_createGfxPso(d, desc, id, out);
     InterlockedIncrement(&c_psoGfx);
-    if (g_dumpShaders && SUCCEEDED(hr) && out && *out && desc) DumpPs(*out, desc->PS.pShaderBytecode, desc->PS.BytecodeLength);
+    if (FAILED(hr) && InterlockedIncrement(&c_psoFail) <= 40 && desc)
+        Log("PSO CreateGraphicsPipelineState failed hr %08lx: ps %08x rt %u (%u %u) dsv %u samples %u cached %zu", (unsigned long)hr, BcHash(desc->PS), desc->NumRenderTargets,
+            unsigned(desc->RTVFormats[0]), unsigned(desc->RTVFormats[1]), unsigned(desc->DSVFormat), desc->SampleDesc.Count, desc->CachedPSO.CachedBlobSizeInBytes);
+    if ((g_dumpShaders || g_drawProbe) && SUCCEEDED(hr) && out && *out && desc) DumpPs(*out, desc->PS.pShaderBytecode, desc->PS.BytecodeLength);
     return hr;
 }
 static HRESULT STDMETHODCALLTYPE H_CreatePso(ID3D12Device* d, const void* desc, REFIID id, void** out) {
-    const HRESULT hr = o_createPso(d, desc, id, out);
+    if (!g_gameDev) g_gameDev = d;
+    HRESULT hr = o_createPso(d, desc, id, out);
     InterlockedIncrement(&c_psoStream);
-    if (g_dumpShaders && SUCCEEDED(hr) && out && *out && desc) {
-        // Stream form: subobjects are pointer aligned, each starts with its type; PS is type 3 followed by a D3D12_SHADER_BYTECODE.
-        const D3D12_PIPELINE_STATE_STREAM_DESC* sd = static_cast<const D3D12_PIPELINE_STATE_STREAM_DESC*>(desc);
-        const uint8_t* p = static_cast<const uint8_t*>(sd->pPipelineStateSubobjectStream);
-        const uint8_t* end = p + sd->SizeInBytes;
-        __try {
-            while (p + 8 <= end) {
-                const uint32_t type = *reinterpret_cast<const uint32_t*>(p);
-                if (type == D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS) {
-                    const D3D12_SHADER_BYTECODE* bc = reinterpret_cast<const D3D12_SHADER_BYTECODE*>(p + 8);
-                    DumpPs(*out, bc->pShaderBytecode, bc->BytecodeLength);
-                    break;
-                }
-                size_t sz = 0;
-                switch (type) {
-                case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE: sz = 8; break;
-                case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_HS:
-                case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_GS: case D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_CS: sz = sizeof(D3D12_SHADER_BYTECODE); break;
-                default: sz = 0; break;
-                }
-                if (!sz) break;  // other types: sizes vary; the PS usually comes early
-                p += (8 + sz + 7) & ~size_t(7);
-            }
-        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    const D3D12_PIPELINE_STATE_STREAM_DESC* sd = static_cast<const D3D12_PIPELINE_STATE_STREAM_DESC*>(desc);
+    if (g_psoFailForce > 0 && sd && SUCCEEDED(hr) && out && *out) {  // lab rescue test: refuse a pipeline whose root signature the mod rewrote
+        PsoInfo fi; PsoRead(sd, fi);
+        if (!fi.cached && fi.root && RootGame(fi.root, nullptr, nullptr) && InterlockedDecrement(&g_psoFailForce) >= 0) {
+            static_cast<IUnknown*>(*out)->Release(); *out = nullptr; hr = E_INVALIDARG;
+            t_psoForcedAll = g_psoFailAll != 0;
+            Log("LAB psofail: pipeline ps %08x refused on purpose (left %ld%s)", fi.ps, g_psoFailForce, t_psoForcedAll ? ", rescue goes straight to draw nothing" : "");
+        }
     }
+    const bool logIt = g_psoLogLeft > 0 && InterlockedDecrement(&g_psoLogLeft) >= 0;
+    if (sd && (FAILED(hr) || logIt)) {
+        PsoInfo info;
+        PsoRead(sd, info);
+        char st[300]; PsoStack(st, sizeof(st), 1);
+        if (FAILED(hr)) {
+            const LONG n = InterlockedIncrement(&c_psoFail);
+            if (n <= 40) PsoLogInfo(info.cached ? "failed (with the game's cached blob)" : "failed", hr, info, st);
+            if (n <= 40 && g_psoFailDump) PsoFailDump(sd);
+            // The game's first try carries a cached blob and it retries without one: rescue only a try without one, so its own retry runs first.
+            if (!info.cached && n <= 200) hr = PsoRescue(d, sd, id, out, info);
+        } else {
+            PsoLogInfo("made", hr, info, st);
+        }
+    }
+    if (sd && SUCCEEDED(hr) && out && *out && (g_dumpShaders || g_drawProbe)) PsoDumpStream(sd, *out);
     return hr;
 }
 static void STDMETHODCALLTYPE H_SetPso(ID3D12GraphicsCommandList* cl, ID3D12PipelineState* pso) { t_lastPso = pso; o_setPso(cl, pso); }
@@ -773,6 +1215,105 @@ static void STDMETHODCALLTYPE H_SetVps(ID3D12GraphicsCommandList* l, UINT n, con
     o_setVps(l, n, v);
 }
 static void STDMETHODCALLTYPE H_SetScs(ID3D12GraphicsCommandList* l, UINT n, const D3D12_RECT* r) { if (n && r) t_sc = r[0]; o_setScs(l, n, r); }
+
+// Build 280: the BT draw (Steve's BTs in the right eye only, 2026-12-21). The BTs are one ExecuteIndirect from the geometry pass
+// (call site exe+0x19a0e30, engine stack ... 1c65be4 <- 1c62c98) that the game records for the main view (view 1) only.
+// Root binding probe (lab `rootlog N`): per command list, the graphics root parameters set (tables, CBV, SRV), logged for eye-sized
+// draws with their view. [Fix] BtBothEyes (live `btfix`): after the BT indirect draw in view 1, draw it again into view 0's rectangle
+// with view 0's value of the view constants root parameter ([Fix] BtViewParam, live `btparam`), captured from view 0's draws.
+struct RootState { ID3D12GraphicsCommandList* l; UINT64 v[16]; uint8_t k[16]; };
+static thread_local RootState t_root{};
+using FnSetRootSig = void(STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, ID3D12RootSignature*);
+using FnSetRootTable = void(STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, UINT, D3D12_GPU_DESCRIPTOR_HANDLE);
+using FnSetRootAddr = void(STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, UINT, D3D12_GPU_VIRTUAL_ADDRESS);
+static FnSetRootSig o_setRootSig; static FnSetRootTable o_setRootTable; static FnSetRootAddr o_setRootCbv, o_setRootSrv;
+static inline void RootRec(ID3D12GraphicsCommandList* l, UINT i, UINT64 v, uint8_t k) {
+    if (t_root.l != l) { t_root = RootState{}; t_root.l = l; }
+    if (i < 16) { t_root.v[i] = v; t_root.k[i] = k; }
+}
+static void STDMETHODCALLTYPE H_SetRootSig(ID3D12GraphicsCommandList* l, ID3D12RootSignature* r) { t_root = RootState{}; t_root.l = l; o_setRootSig(l, r); }
+static void STDMETHODCALLTYPE H_SetRootTable(ID3D12GraphicsCommandList* l, UINT i, D3D12_GPU_DESCRIPTOR_HANDLE h) { RootRec(l, i, h.ptr, 1); o_setRootTable(l, i, h); }
+static void STDMETHODCALLTYPE H_SetRootCbv(ID3D12GraphicsCommandList* l, UINT i, D3D12_GPU_VIRTUAL_ADDRESS a) { RootRec(l, i, a, 2); o_setRootCbv(l, i, a); }
+static void STDMETHODCALLTYPE H_SetRootSrv(ID3D12GraphicsCommandList* l, UINT i, D3D12_GPU_VIRTUAL_ADDRESS a) { RootRec(l, i, a, 3); o_setRootSrv(l, i, a); }
+static volatile LONG g_rootLog = 0;
+static volatile int g_btFix = 1, g_btParam = -1, g_btMode = 0;  // lab btmode: 0 swap + left rect, 1 no swap + left rect, 2 swap + same rect, 3 left viewport, scissor over both halves
+static std::atomic<UINT64> g_btV0{0};
+static std::atomic<uint64_t> g_btV0Frame{0};
+static volatile LONG c_btDrawn = 0, c_btNoV0 = 0, c_btSeen = 0;
+static const uintptr_t kBtCall = 0x19a0e30;
+static int RootView() {  // eye-sized scissor: 0 left, 1 right; -1 other
+    const LONG w = t_sc.right - t_sc.left, h = t_sc.bottom - t_sc.top;
+    if (w < 800 || h < 600 || w > h * 2) return -1;
+    return t_sc.left > 0 ? 1 : 0;
+}
+static void RootDrawSeen(ID3D12GraphicsCommandList* l, void* ret, int kind) {
+    const int view = RootView();
+    if (view < 0 || t_root.l != l) return;
+    // View 0's view constants: geometry pass draws (call exe+0x19a105b) set root table 2 = the list's block + 0x40 (table 0 = block + 0x60);
+    // the BT draw's root signature has that same block + 0x40 table as parameter 0 (RigB 2026-12-21, ROOT log).
+    if (view == 0 && g_btParam >= 0 && uintptr_t(static_cast<uint8_t*>(ret) - g_base) == 0x19a105b && t_root.k[2] == 1 && t_root.k[0] == 1 && t_root.v[0] == t_root.v[2] + 0x20) {
+        g_btV0 = t_root.v[2]; g_btV0Frame = g_presentCount.load();
+    }
+    if (g_rootLog > 0 && InterlockedDecrement(&g_rootLog) >= 0) {
+        char b[700]; int o = 0;
+        for (int i = 0; i < 16 && o < 640; ++i)
+            if (t_root.k[i]) o += sprintf_s(b + o, sizeof(b) - o, " %d:%c%llx", i, " TCS"[t_root.k[i]], (unsigned long long)t_root.v[i]);
+        if (kind == 2) { char st[200]; int q = 0; void* fr[10] = {}; const USHORT nf = RtlCaptureStackBackTrace(1, 10, fr, nullptr);
+            for (USHORT j = 0; j < nf && q < 180; ++j) { const uintptr_t a = uintptr_t(fr[j]), b0 = uintptr_t(g_base); if (a > b0 && a < b0 + 0x9000000) q += sprintf_s(st + q, sizeof(st) - q, " %llx", (unsigned long long)(a - b0)); }
+            Log("ROOT indirect vp %.0f %.0f %.0f %.0f sc %ld %ld %ld %ld rtv %llx stack%s", t_vp.TopLeftX, t_vp.TopLeftY, t_vp.Width, t_vp.Height, t_sc.left, t_sc.top, t_sc.right, t_sc.bottom, (unsigned long long)t_rtv, st); }
+        Log("ROOT frame %llu view %d %s call exe+0x%llx pso %p list %p:%s", (unsigned long long)g_presentCount.load(), view, kind == 2 ? "indirect" : kind ? "indexed" : "draw",
+            (unsigned long long)(static_cast<uint8_t*>(ret) - g_base), t_lastPso, l, b);
+    }
+}
+static bool BtExecInd(ID3D12GraphicsCommandList* l, ID3D12CommandSignature* s, UINT n, ID3D12Resource* a, UINT64 b, ID3D12Resource* c, UINT64 d, void* ret) {
+    if (!g_btFix || g_btParam < 0 || g_btParam > 15 || uintptr_t(static_cast<uint8_t*>(ret) - g_base) != kBtCall || RootView() != 1 || t_root.l != l) return false;
+    InterlockedIncrement(&c_btSeen);
+    const UINT p = UINT(g_btParam);
+    const UINT64 v0 = g_btV0.load(), v1 = t_root.v[p];
+    const uint8_t k = t_root.k[p];
+    if (!v0 || !k || k == 3 || g_presentCount.load() - g_btV0Frame.load() > 2) { InterlockedIncrement(&c_btNoV0); return false; }
+    o_execInd(l, s, n, a, b, c, d);
+    const D3D12_VIEWPORT vp1 = t_vp;
+    const D3D12_RECT sc1 = t_sc;
+    const LONG w = sc1.right - sc1.left;
+    const int mode = g_btMode;
+    D3D12_VIEWPORT vp0 = vp1; if (mode != 2) vp0.TopLeftX -= float(w);
+    D3D12_RECT sc0 = sc1; if (mode == 3) sc0.left -= w; else if (mode != 2) { sc0.left -= w; sc0.right -= w; }
+    if (mode != 1) { if (k == 1) o_setRootTable(l, p, D3D12_GPU_DESCRIPTOR_HANDLE{v0}); else o_setRootCbv(l, p, v0); }
+    o_setVps(l, 1, &vp0); o_setScs(l, 1, &sc0);
+    o_execInd(l, s, n, a, b, c, d);
+    o_setVps(l, 1, &vp1); o_setScs(l, 1, &sc1);
+    if (k == 1) o_setRootTable(l, p, D3D12_GPU_DESCRIPTOR_HANDLE{v1}); else o_setRootCbv(l, p, v1);
+    InterlockedIncrement(&c_btDrawn);
+    return true;
+}
+static void RootProbeInstall() {
+    static bool done = false;
+    if (done || !g_clVt) return;
+    done = true;
+    struct { int slot; void* det; void** orig; const char* n; } e[] = {
+        {30, reinterpret_cast<void*>(&H_SetRootSig), reinterpret_cast<void**>(&o_setRootSig), "SetGraphicsRootSignature"},
+        {32, reinterpret_cast<void*>(&H_SetRootTable), reinterpret_cast<void**>(&o_setRootTable), "SetGraphicsRootDescriptorTable"},
+        {38, reinterpret_cast<void*>(&H_SetRootCbv), reinterpret_cast<void**>(&o_setRootCbv), "SetGraphicsRootConstantBufferView"},
+        {40, reinterpret_cast<void*>(&H_SetRootSrv), reinterpret_cast<void**>(&o_setRootSrv), "SetGraphicsRootShaderResourceView"},
+        {21, reinterpret_cast<void*>(&H_SetVps), reinterpret_cast<void**>(&o_setVps), "RSSetViewports"},
+        {22, reinterpret_cast<void*>(&H_SetScs), reinterpret_cast<void**>(&o_setScs), "RSSetScissorRects"},
+        {25, reinterpret_cast<void*>(&H_SetPso), reinterpret_cast<void**>(&o_setPso), "SetPipelineState"}};
+    for (auto& x : e) {
+        if (*x.orig) continue;  // already in (draw probe or DumpShaders)
+        MH_STATUS st = MH_CreateHook(g_clVt[x.slot], x.det, x.orig);
+        if (st == MH_OK) st = MH_EnableHook(g_clVt[x.slot]);
+        Log("BTFIX hook %s: %s", x.n, st == MH_OK ? "in place" : MH_StatusToString(st));
+    }
+    Sleep(50);
+    g_rootOn = 1;
+}
+static DWORD WINAPI RootProbeThread(void*) { RootProbeInstall(); return 0; }
+static void BtReport() {
+    if (!g_rootOn) return;
+    Log("BTFIX %d, view parameter %d: BT indirect draws seen in the right view %ld, drawn again for the left %ld, skipped (no left value this frame) %ld",
+        int(g_btFix), int(g_btParam), InterlockedExchange(&c_btSeen, 0), InterlockedExchange(&c_btDrawn, 0), InterlockedExchange(&c_btNoV0, 0));
+}
 static void STDMETHODCALLTYPE H_SetRts(ID3D12GraphicsCommandList* l, UINT n, const D3D12_CPU_DESCRIPTOR_HANDLE* r, BOOL one, const D3D12_CPU_DESCRIPTOR_HANDLE* d) {
     t_rtv = (n && r) ? r[0].ptr : 0;
     o_setRts(l, n, r, one, d);
@@ -832,6 +1373,7 @@ using FnNgxAlloc = NVSDK_NGX_Result(NVSDK_CONV*)(NVSDK_NGX_Parameter**);
 static FnNgxRelease p_ngxRelease;
 static FnNgxAlloc p_ngxAlloc;
 static volatile int g_dlssPerEye = 0;
+static volatile int g_dlssOddWidth = 0;  // build 287 lab, [Lab] DlssOddWidth / live dlssodd
 static bool g_eyeDlssWasAlt = false;
 static volatile int g_rbMvFixMode = 0;  // step 7 lab `rbmvfix`
 static int g_rbTest = 0, g_rbSrc = 0, g_rbLag = 0, g_rbFar = 1;
@@ -872,8 +1414,10 @@ static unsigned ResW(const NVSDK_NGX_Parameter* p, const char* n, unsigned* h) {
 static uint64_t g_poseSerial = 0;  // the pose serial of the frame being drawn (set in the camera hook; declared here for EyeDlssEval)
 static bool EyeDlssEval(ID3D12GraphicsCommandList* cl, const NVSDK_NGX_Parameter* cp, PFN_NVSDK_NGX_ProgressCallback cb, NVSDK_NGX_Result* res) {
     // Native: both eyes, each its own feature. Alternate eye (step 7): only the eye drawn this tick, from the left half.
-    const bool alt = g_rectsFor == 3;
-    const bool on = g_dlssPerEye && (g_rectsFor == 2 || alt) && !g_eyeDlssFailed && p_ngxAlloc && p_ngxRelease;
+    const bool mir = MirStereo();  // build 288 lab: the mirror's alternate eye, drawn in the right half
+    const bool alt = g_rectsFor == 3 || mir;
+    const int par = mir ? g_mirParity : g_altParity;
+    const bool on = (g_dlssPerEye || mir) && (g_rectsFor == 2 || alt) && !g_eyeDlssFailed && p_ngxAlloc && p_ngxRelease;
     if (!g_deadDlss.empty()) EyeDlssReap();
     if (!on) {
         if (g_eyeDlssWasOn) { g_eyeDlssWasOn = false; g_gameDlssNeedsReset = true; Log("DLSS per eye: off, the game's own DLSS again (reset)"); }
@@ -884,7 +1428,14 @@ static bool EyeDlssEval(ID3D12GraphicsCommandList* cl, const NVSDK_NGX_Parameter
     unsigned ch = 0, oh = 0;
     const unsigned cw = ResW(cp, NVSDK_NGX_Parameter_Color, &ch), ow = ResW(cp, NVSDK_NGX_Parameter_Output, &oh);
     if (rw == 0 || rw == 0xffffffff || rh == 0 || rh == 0xffffffff) { rw = cw; rh = ch; }
-    if (!rw || !rh || !ow || !oh || (rw & 1) || (ow & 1)) return false;
+    // Build 287: an odd render width (Steve's Pimax: 5563 -> 8344) refused per-eye DLSS without a word, so Rebuilt Stereo ran
+    // the game's one DLSS over both eyes in turn (history from the other eye: Steve's L/M blur). Log the refusal once; lab
+    // [Lab] DlssOddWidth / live dlssodd 1 accepts it (each eye floor(width / 2), the last column of the right eye unused).
+    if (!rw || !rh || !ow || !oh || (ow & 1) || ((rw & 1) && !g_dlssOddWidth)) {
+        static LONG s_refused = 0;
+        if (InterlockedIncrement(&s_refused) <= 3) Log("DLSS per eye: refused, render %ux%u output %ux%u (odd width needs dlssodd 1)", rw, rh, ow, oh);
+        return false;
+    }
     const unsigned key[4] = {rw / 2, rh, ow / 2, oh};
     if (memcmp(key, g_eyeDlssKey, sizeof key)) {
         EyeDlssRetire();
@@ -929,14 +1480,14 @@ static bool EyeDlssEval(ID3D12GraphicsCommandList* cl, const NVSDK_NGX_Parameter
     // Step 7 lab (rbmvfix): 1 = in alternate eye, the drawn eye's DLSS gets rebuilt vectors; 2 = check only, logs how well our
     // camera part matches the game's vectors (native: left eye; alternate eye: the drawn eye).
     ID3D12Resource* gameMv = nullptr, *fixedMv = nullptr;
-    if (g_rbMvFixMode) {
+    if (g_rbMvFixMode && !mir) {
         p->Get(NVSDK_NGX_Parameter_MotionVectors, &gameMv);
         fixedMv = XrRbFixMv(cl, alt ? g_altParity : 0, g_poseSerial, alt, alt && g_rbMvFixMode == 1);
         if (fixedMv) p->Set(NVSDK_NGX_Parameter_MotionVectors, fixedMv);
     }
     for (int e = 0; e < 2; ++e) {
-        if (alt && e != g_altParity) continue;
-        const unsigned bx = alt ? 0 : e * key[0], obx = alt ? 0 : e * key[2];
+        if (alt && e != par) continue;
+        const unsigned bx = mir ? key[0] : alt ? 0 : e * key[0], obx = mir ? key[2] : alt ? 0 : e * key[2];
         p->Set(kBase[0], bx); p->Set(kBase[1], 0u); p->Set(kBase[2], bx); p->Set(kBase[3], 0u);
         p->Set(kBase[4], bx); p->Set(kBase[5], 0u); p->Set(kBase[6], obx); p->Set(kBase[7], 0u);
         p->Set(NVSDK_NGX_Parameter_Reset, (savedReset > 0 || g_eyeDlssFresh[e]) ? 1 : 0);
@@ -1174,6 +1725,14 @@ static HRESULT STDMETHODCALLTYPE H_CreateRootSig(ID3D12Device* dev, UINT mask, c
                         hr = o_createRootSig(dev, mask, nb->GetBufferPointer(), nb->GetBufferSize(), riid, out);
                         nb->Release();
                         c_rootSigChanged.fetch_add(1);
+                        void* game = nullptr;
+                        if (SUCCEEDED(hr) && out && *out && SUCCEEDED(o_createRootSig(dev, mask, blob, size, riid, &game)) && game) {
+                            const D3D12_VERSIONED_ROOT_SIGNATURE_DESC* u = r2->GetUnconvertedRootSignatureDesc();
+                            const uint32_t ver = u ? uint32_t(u->Version) : 0;
+                            AcquireSRWLockExclusive(&g_rootLock);
+                            g_rootPairs.push_back({*out, game, ver});
+                            ReleaseSRWLockExclusive(&g_rootLock);
+                        }
                     }
                     if (err) err->Release();
                 }
@@ -1258,10 +1817,16 @@ static void HookD3D() {
     // Build 165b: the draw probe's state hooks go in at the first drawlog / drawskip, not at start (installed at start they
     // stopped the start-up logos after the 505 logo, launch 1).
     g_drawProbe = IniInt(L"Lab", L"DrawProbe", 0);
+    g_psoFailDump = IniInt(L"Lab", L"PsoFailDump", 0);
     g_clVt = vt;
-    if (g_dumpShaders) {  // lab only: off in normal play (no per-call cost)
-        MH_STATUS a = MH_CreateHook(vt[25], reinterpret_cast<void*>(&H_SetPso), reinterpret_cast<void**>(&o_setPso));
-        if (a == MH_OK) a = MH_EnableHook(vt[25]);
+    // Build 264: the pipeline creation hooks are always in (pipeline watch, `[Fix] PipelineRescue`); SetPipelineState only for the shader dump.
+    g_psoRescue = std::clamp(IniInt(L"Fix", L"PipelineRescue", 2), 0, 2);  // 0 log only, 1 plain variants, 2 also draw nothing (build 278)
+    if (g_dumpShaders || IniInt(L"Lab", L"PipelineHooks", 1)) {
+        MH_STATUS a = MH_UNKNOWN;
+        if (g_dumpShaders) {
+            a = MH_CreateHook(vt[25], reinterpret_cast<void*>(&H_SetPso), reinterpret_cast<void**>(&o_setPso));
+            if (a == MH_OK) a = MH_EnableHook(vt[25]);
+        }
         void** dv = *reinterpret_cast<void***>(dev);
         MH_STATUS b = MH_CreateHook(dv[10], reinterpret_cast<void*>(&H_CreateGfxPso), reinterpret_cast<void**>(&o_createGfxPso));
         if (b == MH_OK) b = MH_EnableHook(dv[10]);
@@ -1273,7 +1838,8 @@ static void HookD3D() {
             if (c == MH_OK) c = MH_EnableHook(dv2[47]);
             d2->Release();
         }
-        Log("D3D hook SetPipelineState %s, CreateGraphicsPipelineState %s, CreatePipelineState %s (shader dump %s)", MH_StatusToString(a), MH_StatusToString(b), MH_StatusToString(c), g_dumpShaders ? "on" : "off");
+        Log("D3D hook SetPipelineState %s, CreateGraphicsPipelineState %s, CreatePipelineState %s (shader dump %s, pipeline rescue %d)", g_dumpShaders ? MH_StatusToString(a) : "not used",
+            MH_StatusToString(b), MH_StatusToString(c), g_dumpShaders ? "on" : "off", g_psoRescue);
     }
     // Build 152: High-res textures = texture filtering at 16x and, with DLSS, the mip bias DLSS needs (log2 of its render scale),
     // set when the game makes each sampler. The game makes its material samplers while loading, so the row takes effect at the
@@ -1438,9 +2004,9 @@ static bool g_autoRecentered = false;
 static int g_renderW = 0, g_renderH = 0;        // what the scene picture really is
 
 // ---------------------------------------------------------------- small draw probe (lab, build 165, Sam's pale patch)
-struct DrawRec { uintptr_t ret; void* pso; uint32_t ps; UINT verts, inst; bool idx; int view; D3D12_VIEWPORT vp; D3D12_RECT sc; UINT64 rtv; uint32_t n; };
+struct DrawRec { uintptr_t ret; void* pso; uint32_t ps; UINT verts, inst; bool idx; int view; D3D12_VIEWPORT vp; D3D12_RECT sc; UINT64 rtv; uint32_t n; uint32_t stk[8]; };  // stk: build 264, engine frames (exe offsets)
 static SRWLOCK g_drawLock = SRWLOCK_INIT;
-static DrawRec g_drawRecs[400];
+static DrawRec g_drawRecs[2000];
 static int g_drawN = 0, g_drawMax = 64;
 static uintptr_t g_drawSkipKey[8]; static int g_drawSkipView[8];
 static volatile LONG c_drawSkipped = 0;
@@ -1465,9 +2031,14 @@ static bool DrawProbeHit(void* retp, UINT verts, UINT inst, bool idx) {
             if (r.ret == ret && r.pso == t_lastPso && r.view == view && r.verts == verts && r.sc.left == t_sc.left && r.sc.top == t_sc.top && r.sc.right == t_sc.right && r.sc.bottom == t_sc.bottom) break;
         }
         if (i < g_drawN) ++g_drawRecs[i].n;
-        else if (g_drawN < 400) {
+        else if (g_drawN < 2000) {
             DrawRec& r = g_drawRecs[g_drawN++];
             r.ret = ret; r.pso = t_lastPso; r.ps = 0; r.verts = verts; r.inst = inst; r.idx = idx; r.view = view; r.vp = t_vp; r.sc = t_sc; r.rtv = t_rtv; r.n = 1;
+            void* fr[20] = {};
+            const USHORT nf = RtlCaptureStackBackTrace(2, 20, fr, nullptr);
+            int k = 0;
+            for (USHORT j = 0; j < nf && k < 8; ++j) { const uintptr_t a = uintptr_t(fr[j]), b0 = uintptr_t(g_base); if (a > b0 && a < b0 + 0x9000000) r.stk[k++] = uint32_t(a - b0); }
+            for (; k < 8; ++k) r.stk[k] = 0;
         }
         ReleaseSRWLockExclusive(&g_drawLock);
     }
@@ -1492,12 +2063,16 @@ static void DrawProbeInstall() {
 }
 static int g_wholeVpMin = 12;
 static volatile LONG g_wholeVpLog = 0;  // `wholevplog N`: log the next N such draws with their call stack
-static volatile LONG c_wholeSeen = 0, c_wholeFixed[2] = {0, 0}, c_wholeSkipped = 0, c_wholeNoEye = 0;
+static volatile LONG c_wholeSeen = 0, c_wholeFixed[2] = {0, 0}, c_wholeSkipped = 0, c_wholeNoEye = 0, c_wholeLeft = 0;  // c_wholeLeft: build 292, left to the game (one view or sink mirror)
 static thread_local int t_lightView = -1;
 static DWORD WINAPI DrawProbeInstallThread(void*);
 static bool WholeVpDraw(ID3D12GraphicsCommandList* l, UINT a, UINT b, UINT c, INT d, UINT e) {
     if (g_wholeVp == 4) {
         if (t_lightView != 0 && t_lightView != 1) return false;
+        // Build 292: only with two eye views. With one view (the flat phase of cutscenes, movies) the whole-target viewport is the
+        // game's own and right; at the sink mirror (MirrorMono, view 0 = the whole-width reflection, view 1 = the right half) the
+        // halving put view 0's lights over the left half of view 1's eye: Steve's shade line down the middle (proven on RigB 2026-12-22).
+        if (g_rectsFor != 2 || g_mirrorActive) { InterlockedIncrement(&c_wholeLeft); return false; }
         if (!o_setVps) {  // state hooks not in yet: put them in from another thread, this frame stays as the game drew it
             static volatile LONG once = 0;
             if (InterlockedExchange(&once, 1) == 0) if (HANDLE h = CreateThread(nullptr, 0, DrawProbeInstallThread, nullptr, 0, nullptr)) CloseHandle(h);
@@ -1550,8 +2125,9 @@ static void DrawLog(int maxVerts) {
     Log("DRAWLOG %d different draws of at most %d vertices or indices in about 4 frames (render %dx%d)", g_drawN, g_drawMax, g_renderW, g_renderH);
     for (int i = 0; i < g_drawN; ++i) {
         const DrawRec& r = g_drawRecs[i];
-        Log("DRAW %3d v%d call exe+0x%llx pso %p ps %08x %s %u x%u vp %.0f %.0f %.0f %.0f sc %ld %ld %ld %ld rtv %llx n %u", i, r.view, (unsigned long long)r.ret, r.pso, r.ps,
-            r.idx ? "idx" : "vtx", r.verts, r.inst, r.vp.TopLeftX, r.vp.TopLeftY, r.vp.Width, r.vp.Height, r.sc.left, r.sc.top, r.sc.right, r.sc.bottom, (unsigned long long)r.rtv, r.n);
+        Log("DRAW %3d v%d call exe+0x%llx pso %p ps %08x %s %u x%u vp %.0f %.0f %.0f %.0f sc %ld %ld %ld %ld rtv %llx n %u stack %x %x %x %x %x %x %x %x", i, r.view, (unsigned long long)r.ret, r.pso, r.ps,
+            r.idx ? "idx" : "vtx", r.verts, r.inst, r.vp.TopLeftX, r.vp.TopLeftY, r.vp.Width, r.vp.Height, r.sc.left, r.sc.top, r.sc.right, r.sc.bottom, (unsigned long long)r.rtv, r.n,
+            r.stk[0], r.stk[1], r.stk[2], r.stk[3], r.stk[4], r.stk[5], r.stk[6], r.stk[7]);
     }
     ReleaseSRWLockExclusive(&g_drawLock);
 }
@@ -1584,6 +2160,7 @@ struct FrameMsg {
     bool mono;
     int altEye;  // -1 both eyes, 0 or 1: only this eye was drawn (alternate eye), in the left half
     bool leftOnly;  // build 194: a held picture last drawn with one view (left half only): both eyes get the left half
+    bool rightOnly;  // build 286: the game uses view 0 itself (private room mirror): both eyes get view 1, drawn in the right half
 };
 static const int kFifo = 8;
 static FrameMsg g_fifo[kFifo];
@@ -1899,12 +2476,13 @@ static LONG CALLBACK HwVeh(EXCEPTION_POINTERS* e) {
     }
     return EXCEPTION_CONTINUE_EXECUTION;
 }
+static int g_hwRw = 1;
 static void HwWatchSet(uintptr_t addr, int len, int hits, int slot = 0) {
     static PVOID veh = nullptr;
     if (!veh) veh = AddVectoredExceptionHandler(1, HwVeh);
     g_hwAddr = addr; g_hwSlot[slot & 3] = addr; g_hwHits = 0; g_hwMax = hits;
     const int sl = slot & 3;
-    const DWORD rw = 1;  // break on write
+    const DWORD rw = g_hwRw == 3 ? 3 : 1;  // break on write (or read/write with hwrw 3)
     const DWORD ln = len >= 8 ? 2 : len >= 4 ? 3 : len >= 2 ? 1 : 0;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
     THREADENTRY32 te{sizeof(te)};
@@ -1960,6 +2538,35 @@ static void FindCam(int hits) {
     Log("FINDCAM %.5f %.5f %.5f: %d copies in %.1f GB", want[0], want[1], want[2], nf, scanned / 1e9);
     for (int i = 0; i < nf; ++i) Log("FINDCAM copy %d at %p", i, reinterpret_cast<void*>(found[i]));
     for (int i = 0; i < nf && i < 4 && hits > 0; ++i) HwWatchSet(found[i], 8, hits, i);
+}
+
+// Lab (build 264): find heap objects by vtable (exe offset) and watch reads and writes of one field of the first N of them.
+// `findvt <vtable exe offset hex> <field offset hex> <objects to watch 0..4> <hits>`: used for the scan wave (DSOdradekEffectInstance
+// vtable exe+0x3eb0b58, Enable +0x2be) to find the code that gathers it per view.
+static void FindVt(uintptr_t vtOff, uintptr_t field, int watch, int hits) {
+    const uint64_t want = uint64_t(g_base + vtOff);
+    uintptr_t found[64]; int nf = 0;
+    MEMORY_BASIC_INFORMATION mi{};
+    uint8_t* p = nullptr;
+    while (VirtualQuery(p, &mi, sizeof(mi)) == sizeof(mi) && nf < 64) {
+        uint8_t* base = static_cast<uint8_t*>(mi.BaseAddress);
+        const bool rw = mi.State == MEM_COMMIT && (mi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY)) && !(mi.Protect & PAGE_GUARD) && mi.Type == MEM_PRIVATE;
+        if (rw && mi.RegionSize < (1ull << 33)) {
+            __try {
+                const uint64_t* q = reinterpret_cast<const uint64_t*>(base);
+                const size_t n = mi.RegionSize / 8;
+                for (size_t i = 0; i < n && nf < 64; ++i) if (q[i] == want) found[nf++] = uintptr_t(q + i);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        }
+        p = base + mi.RegionSize;
+        if (uintptr_t(p) >= 0x7ff000000000ull) break;
+    }
+    Log("FINDVT exe+0x%llx: %d objects", (unsigned long long)vtOff, nf);
+    for (int i = 0; i < nf && i < 16; ++i) {
+        uint8_t v = 0; __try { v = *reinterpret_cast<uint8_t*>(found[i] + field); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        Log("FINDVT object %d at %p, byte +0x%llx = %u", i, reinterpret_cast<void*>(found[i]), (unsigned long long)field, v);
+    }
+    for (int i = 0; i < nf && i < watch && i < 4; ++i) HwWatchSet(found[i] + field, 1, hits, i);
 }
 
 // ---------------------------------------------------------------- cutscene camera smoothing (build 132, RE_NOTES "cutscene judder")
@@ -2095,7 +2702,7 @@ static void EyeCam(uint8_t* copy, int eyeIdx) {
         const int parts = g_devSamePoint ? (2 | 4) : g_headPose;  // lab bits: 1 position, 2 rotation, 4 frustum (1 = all three, the normal setting)
         // OpenXR (x right, y up, -z forward) to the game camera's own axes, then to the world.
         float r0[3] = {R[0], R[1], R[2]}, f0[3] = {F[0], F[1], F[2]}, u0[3] = {U[0], U[1], U[2]};
-        if (g_set.decoupledPitch && (parts == 1 || (parts & 2))) {
+        if (g_set.decoupledPitch && !(g_pivotPitch == 2 && g_pivotOn) && (parts == 1 || (parts & 2))) {
             // Decoupled pitch: keep the game camera's heading, drop its up/down tilt and roll (z is up in the world). The heading
             // comes from forward and up together, so it stays right when the camera looks straight down or up.
             float hx = F[0] * U[2] - U[0] * F[2], hy = F[1] * U[2] - U[1] * F[2];
@@ -2162,6 +2769,41 @@ static void EyeCam(uint8_t* copy, int eyeIdx) {
 }
 // The game camera before the eye offsets: view 0 records it and runs the cutscene smoothing (build 133); later views and the
 // eye not drawn this tick (alternate eye) take the smoothed result, so both eyes always start from the same camera.
+// Build 290 [Fix] PivotPitch (GitHub issue 1: a player stuck in the private room). Decoupled pitch keeps the VR view level, but
+// the private room camera only turns in place (it does not orbit Sam), and the game shows an option prompt only when its camera
+// looks at it: with the view level the player cannot aim up or down, prompts vanish and the exit is never found. While the game
+// camera turns with its position fixed (a pivot camera, not the orbit camera of normal play) and no cutscene runs, the view
+// follows the game's pitch. 0 off, 1 detect and log only, 2 follow (default). Ends when the camera gets 2 m from where it began.
+static void PivotDetect(const uint8_t* vfi) {
+    static double p0[3] = {}; static float f0[3] = {}; static uint64_t t0 = 0; static double still = 0, turned = 0;
+    const double* p = reinterpret_cast<const double*>(vfi);
+    const float* F = reinterpret_cast<const float*>(vfi + 0x24);
+    const uint64_t t = UsNow();
+    if (!t0) { memcpy(p0, p, 24); memcpy(f0, F, 12); t0 = t; return; }
+    if (t - t0 < 250000) return;  // compare every quarter second
+    const double dx = p[0] - p0[0], dy = p[1] - p0[1], dz = p[2] - p0[2];
+    const double moved = std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double dot = std::clamp(double(F[0]) * f0[0] + double(F[1]) * f0[1] + double(F[2]) * f0[2], -1.0, 1.0);
+    const double turn = std::acos(dot) * 57.2958;
+    memcpy(p0, p, 24); memcpy(f0, F, 12); t0 = t;
+    const bool cutscene = g_pCap60 && *g_pCap60;
+    // The private room camera also slides a little while pitching (up to about 0.35 m per quarter second, within about 1 m of
+    // where it started), so the end test is the distance from where the pivot began, not the step: Sam walking away or a scene
+    // change moves it further at once.
+    static double anchor[3] = {};
+    const double ax = p[0] - anchor[0], ay = p[1] - anchor[1], az = p[2] - anchor[2];
+    const double fromAnchor = std::sqrt(ax * ax + ay * ay + az * az);
+    LONG on = g_pivotOn;
+    double logDist = fromAnchor;
+    if (!on && !cutscene && turn > 3.0 && moved < 0.02) { on = 1; memcpy(anchor, p, 24); logDist = 0; }  // turned in place
+    else if (on && (fromAnchor > 2.0 || cutscene)) on = 0;                // left the spot (walking, scene change) or a cutscene
+    if (on != g_pivotOn) {
+        g_pivotOn = on;
+        if (on) InterlockedIncrement(&c_pivotOn);
+        Log("PIVOT %s: camera moved %.3f m (%.2f m from the start), turned %.1f deg in 0.25 s, cutscene %d, pos %.2f %.2f %.2f (mode %d: %s)", on ? "camera turns in place" : "camera moves again",
+            moved, logDist, turn, cutscene ? 1 : 0, p[0], p[1], p[2], g_pivotPitch, g_pivotPitch == 2 ? (on ? "view follows the game's pitch" : "decoupled pitch again") : "log only");
+    }
+}
 static void BaseCam(uint8_t* copy, bool first) {
     double* pos = reinterpret_cast<double*>(copy);
     float* R = reinterpret_cast<float*>(copy + 0x18);
@@ -2194,12 +2836,13 @@ static void* __fastcall H_Css(void* out, uint8_t* vfi) {
         memcpy(c.pos, vfi, 24); memcpy(c.R, vfi + 0x18, 12); memcpy(c.F, vfi + 0x24, 12); memcpy(c.U, vfi + 0x30, 12); memcpy(c.e, vfi + 0x40, 24);
     }
     if (!g_vrEyes || order > (g_rectsFor == 3 ? 0 : 1) || (g_rectsFor != 2 && g_rectsFor != 3)) return o_css(out, vfi);
-    const int eyeIdx = g_rectsFor == 3 ? g_altParity : order;  // which eye's camera this view gets
+    int eyeIdx = g_rectsFor == 3 ? g_altParity : order;  // which eye's camera this view gets
+    if (MirStereo() && (order == 1 || g_mirrorMono == 2)) eyeIdx = g_mirParity;  // build 288 lab MirrorStereo
     const uint64_t t0 = UsNow();
     alignas(16) uint8_t copy[0x60];
     memcpy(copy, vfi, 0x60);
     static alignas(16) uint8_t s_firstCam[0x60];
-    if (order == 0) memcpy(s_firstCam, vfi, 0x60);
+    if (order == 0) { memcpy(s_firstCam, vfi, 0x60); if (g_pivotPitch) PivotDetect(vfi); else g_pivotOn = 0; }
     else if (g_sameCam) memcpy(copy, s_firstCam, 0x48);  // position, axes, near and far of the first call; edges are rewritten below
     BaseCam(copy, order == 0);
     EyeCam(copy, eyeIdx);
@@ -2268,6 +2911,46 @@ static void SetRainBoth(bool on) {
     uint8_t* at = g_sigs[S_HALFRES].at ? g_sigs[S_HALFRES].at + 7 : nullptr;
     static const uint8_t orig[2] = {0x75, 0x46}, nops[2] = {0x90, 0x90};
     if (PatchCode(at, on ? orig : nops, on ? nops : orig, 2, "rain")) Log("FIX rain and spray composited in %s", on ? "both eyes" : "the main view only (the game's own)");
+}
+// Build 281 lab: main-view-only branches NOPed (bit 1 = A list data, 2 = B call, 4 = C history). Off by default; for the BT (right eye only).
+static int g_mainOnlyGates = 0;
+static void SetMainOnlyGates(int mask) {
+    static const int sig[3] = {S_MAINONLYA, S_MAINONLYB, S_MAINONLYC};
+    static const uint8_t jo[3] = {0x15, 0x19, 0x20};
+    static const char* what[3] = {"main-only A (context list data)", "main-only B (call 1cb8330)", "main-only C (history texture)"};
+    for (int i = 0; i < 3; i++) {
+        uint8_t* at = g_sigs[sig[i]].at;
+        const uint8_t orig[2] = {0x75, jo[i]}, nops[2] = {0x90, 0x90};
+        bool on = (mask >> i) & 1;
+        if (PatchCode(at, on ? orig : nops, on ? nops : orig, 2, what[i]))
+            Log("LAB %s: %s at exe+0x%llx", what[i], on ? "all views" : "main view only (the game's own)", (unsigned long long)(at - g_base));
+    }
+    g_mainOnlyGates = mask & 7;
+}
+// BTs in both eyes ([Fix] ChiralBothViews, default 1, live chiral): DSChiralParticleInstance drawn for every view, BT_ONE_EYE_ANSWER.md 1a + 1b (build 284).
+static int g_chiralBoth = 0;
+static void SetChiralBoth(bool on) {
+    uint8_t* w = g_sigs[S_CHIRALW].at; uint8_t* m = g_sigs[S_CHIRALM].at;
+    static const uint8_t w0 = 0x74, w1 = 0xEB, x0 = 0x33, x1 = 0x23, j0 = 0x85, j1 = 0x84;
+    bool ok = PatchCode(w ? w + 7 : nullptr, on ? &w0 : &w1, on ? &w1 : &w0, 1, "chiral tag write");
+    ok = PatchCode(m ? m + 5 : nullptr, on ? &x0 : &x1, on ? &x1 : &x0, 1, "chiral tag match") && ok;
+    ok = PatchCode(m ? m + 10 : nullptr, on ? &j0 : &j1, on ? &j1 : &j0, 1, "chiral tag jump") && ok;
+    if (ok) Log("FIX BTs (chiral particles) drawn for %s", on ? "both eyes (tag = list mask, match includes)" : "the last view only (the game's own)");
+    g_chiralBoth = on ? 1 : 0;
+}
+// Build 283 lab: [Lab] TagSites / live tagsites <mask>: bit 1 = group A, bit 2 = group B (see the signatures). Off by default.
+static void SetTagSites(int mask) {
+    struct P { int sig, off; uint8_t a, b; int grp; };
+    static const P ps[] = {
+        {S_TAGAW, 6, 0x74, 0xEB, 1}, {S_TAGAM, 5, 0x33, 0x23, 1}, {S_TAGAM, 9, 0x74, 0x75, 1},
+        {S_TAGBW1, 8, 0x74, 0xEB, 2}, {S_TAGBW2, 8, 0x74, 0xEB, 2}, {S_TAGBM, 5, 0x33, 0x23, 2}, {S_TAGBM, 10, 0x94, 0x95, 2},
+    };
+    for (auto& p : ps) {
+        uint8_t* at = g_sigs[p.sig].at;
+        bool on = (mask & p.grp) != 0;
+        PatchCode(at ? at + p.off : nullptr, on ? &p.a : &p.b, on ? &p.b : &p.a, 1, "tag site");
+    }
+    Log("LAB tag sites: group A %s, group B %s", (mask & 1) ? "every view" : "game's own", (mask & 2) ? "every view" : "game's own");
 }
 // Clouds: the cloud picture is made with view entry 0's camera (+0x50); +0x58 = the main view's (HOOK_MAP 12.6 item 2a, lab).
 static void SetCloudCamera(int entry) {
@@ -2801,17 +3484,34 @@ static void InstallVolClear() {
 static uint32_t g_saveAccount = 0;
 using FnGetSteamId = uint64_t*(__fastcall*)(void*, uint64_t*);
 static FnGetSteamId o_getSteamId;
+// Build 270: the switch stopped reaching the save folder under veearelab (RigB 2026-12-20, Steam client of 2026-12-16/19): the
+// interface hook went in late (after the game's own SteamAPI_Init and, probably, its first GetSteamID). Now the
+// FindOrCreateUserInterface hook goes in from DllMain, before any game code runs, and the first calls are logged.
+static volatile LONG c_steamIdCalls = 0;
 static uint64_t* __fastcall H_GetSteamId(void* self, uint64_t* out) {
     uint64_t* r = o_getSteamId(self, out);
+    const uint64_t was = out ? *out : 0;
     if (g_saveAccount && out) *out = (*out & 0xFFFFFFFF00000000ull) | g_saveAccount;
+    const LONG n = InterlockedIncrement(&c_steamIdCalls);
+    if (n <= 4 || n == 100 || n == 1000) {
+        uint8_t* ra = static_cast<uint8_t*>(_ReturnAddress());
+        HMODULE mod = nullptr;
+        GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCWSTR>(ra), &mod);
+        wchar_t mn[MAX_PATH] = L"?"; if (mod) GetModuleFileNameW(mod, mn, MAX_PATH);
+        const wchar_t* b = wcsrchr(mn, L'\\');
+        Log("LAB save account: GetSteamID call %ld from %ls+0x%llx: account %u reported as %u", n, b ? b + 1 : mn,
+            (unsigned long long)(ra - reinterpret_cast<uint8_t*>(mod)), uint32_t(was), out ? uint32_t(*out) : 0u);
+    }
     return r;
 }
 using FnFindIface = void*(__cdecl*)(int32_t, const char*);
 static FnFindIface o_findIface;
 static volatile LONG g_steamIdHooked = 0;
+static volatile LONG c_findIface = 0;
 static void* __cdecl H_FindIface(int32_t user, const char* ver) {
     void* r = o_findIface(user, ver);
     __try {
+        if (InterlockedIncrement(&c_findIface) <= 16) Log("LAB save account: interface asked %s -> %p", ver ? ver : "(null)", r);
         if (r && ver && !strcmp(ver, "SteamUser021") && !InterlockedExchange(&g_steamIdHooked, 1)) {
             void* f = (*reinterpret_cast<void***>(r))[2];
             MH_STATUS st = MH_CreateHook(f, reinterpret_cast<void*>(&H_GetSteamId), reinterpret_cast<void**>(&o_getSteamId));
@@ -2821,14 +3521,39 @@ static void* __cdecl H_FindIface(int32_t user, const char* ver) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return r;
 }
-static void InstallSaveAccount() {
-    g_saveAccount = static_cast<uint32_t>(IniInt(L"Lab", L"SaveAccountId", 0));
-    if (!g_saveAccount) return;
-    HMODULE m = LoadLibraryW(L"steam_api64.dll");
+static bool g_findIfaceHooked = false;
+static void HookFindIface(HMODULE m, const char* when) {
     void* f = m ? reinterpret_cast<void*>(GetProcAddress(m, "SteamInternal_FindOrCreateUserInterface")) : nullptr;
     MH_STATUS st = f ? MH_CreateHook(f, reinterpret_cast<void*>(&H_FindIface), reinterpret_cast<void**>(&o_findIface)) : MH_ERROR_FUNCTION_NOT_FOUND;
     if (st == MH_OK) st = MH_EnableHook(f);
-    Log("LAB save account %u: SteamInternal_FindOrCreateUserInterface hook %s", g_saveAccount, MH_StatusToString(st));
+    g_findIfaceHooked = st == MH_OK;
+    Log("LAB save account %u: SteamInternal_FindOrCreateUserInterface hook %s (%s)", g_saveAccount, MH_StatusToString(st), when);
+}
+static void InstallSaveAccountEarly() {  // from DllMain: steam_api64 is a static import of ds.exe, so it is mapped already
+    g_saveAccount = static_cast<uint32_t>(IniInt(L"Lab", L"SaveAccountId", 0));
+    if (!g_saveAccount) return;
+    HMODULE m = GetModuleHandleW(L"steam_api64.dll");
+    if (m) { HookFindIface(m, "at load, before the game runs"); return; }
+    // winhttp is loaded before steam_api64 (both static imports of ds.exe). A thread started here runs once the loader lets go,
+    // when every import is mapped but before the game's main code gets to SteamAPI_Init (RigB 270 run 1: the late hook missed the
+    // game's first GetSteamID, which picks the save folder).
+    HANDLE t = CreateThread(nullptr, 0, [](void*) -> DWORD {
+        for (int i = 0; i < 20000; ++i) {
+            if (HMODULE mm = GetModuleHandleW(L"steam_api64.dll")) { HookFindIface(mm, "watcher thread, before SteamAPI_Init"); return 0; }
+            Sleep(0);
+        }
+        Log("LAB save account: steam_api64 never mapped");
+        return 0;
+    }, nullptr, 0, nullptr);
+    if (t) CloseHandle(t);
+    Log("LAB save account %u: steam_api64 not mapped yet at load, watcher thread %s", g_saveAccount, t ? "started" : "failed");
+}
+static void InstallSaveAccount() {
+    if (!g_saveAccount) return;
+    HMODULE m = LoadLibraryW(L"steam_api64.dll");
+    if (!g_findIfaceHooked) HookFindIface(m, "late");
+    void* f = g_findIfaceHooked ? reinterpret_cast<void*>(1) : nullptr;
+    Log("LAB save account: by the late install the game asked %ld interfaces, GetSteamID called %ld times", c_findIface, c_steamIdCalls);
     // The game may have fetched the interface before this runs: ask for it now too (same object; hooks slot 2 once).
     using FnHUser = int32_t(__cdecl*)();
     auto hu = m ? reinterpret_cast<FnHUser>(GetProcAddress(m, "SteamAPI_GetHSteamUser")) : nullptr;
@@ -2842,7 +3567,7 @@ static void InstallSaveAccount() {
 // from the view copy (+0x1490), the same halving the half-res forward pass uses. A no-op with one view at (0, 0).
 // g_halfDepthRect: 1 fix, 0 the game's. [Fix] MistPerEye, live `mistfix`, menu row "Mist per eye".
 static volatile int g_halfDepthRect = 1;
-static volatile LONG c_hdmCalls = 0, c_hdmSet = 0, g_hdmLog = 0;
+static volatile LONG c_hdmCalls = 0, c_hdmSet = 0, c_hdmWhole = 0, g_hdmLog = 0;
 using FnHdMesh = void*(__fastcall*)(void*, void*, uint8_t*, void*, void*, void*, int*, void*);
 static FnHdMesh o_hdMesh;
 static void* __fastcall H_HdMesh(void* a, void* b, uint8_t* vc, void* d, void* e, void* f, int* rect, void* h) {
@@ -2861,6 +3586,9 @@ static void* __fastcall H_HdMesh(void* a, void* b, uint8_t* vc, void* d, void* e
                 // (with DLSS the eyes fill only part of the target: 0..1148 and 1148..2296 of 3444).
                 const int sw = g_sceneW;
                 if (sw <= 0) return o_hdMesh(a, b, vc, d, e, f, rect, h);
+                // Build 291: a view that covers the whole width (the sink mirror's reflection view in MirrorMono 2, rectangles 0..whole)
+                // is not an eye half: halving it drew its meshes over the left half only, a shade seam down the middle of the reflection.
+                if ((vr[2] - vr[0]) * 8 > sw * 3 / 4) { InterlockedIncrement(&c_hdmWhole); return o_hdMesh(a, b, vc, d, e, f, rect, h); }
                 const bool right = vr[0] > 0;
                 int r[4] = {right ? sw / 4 : 0, 0, right ? sw / 2 : sw / 4, (std::min)(rect[3], vr[3] * 4 + 3)};
                 if (r[2] > rect[2]) r[2] = rect[2];
@@ -2889,15 +3617,31 @@ static void InstallHalfDepthRect() {
 // half-res target (left 0..scene/4, right scene/4..scene/2). `lsfix` 0 off (the game's), 1 right eye = view index 1 (ecx & 3),
 // 2 right eye = view mask 2 (ecx & 3 == 2), 3 right eye from the view record rectangle (+0x1f0 left > 0). [Fix] LightSamplingPerEye
 // (default 0 until proven on RigB). Logs LSFIX.
+// Build 268 (Steve's 2026-12-20 RigA run: chimney smoke right eye only, BTs one eye, water and reflections per eye): 255's one RigB
+// run logged only load-screen contexts (256 x 256, one view), so the two-view rectangles were never seen. Now the six detail
+// lines are logged again for two views (separate cap, reset by `lsfix`), with the 3rd/4th arguments as pointers and the size
+// they point at. Lab modes 4 and 5 skip one view's whole LightSampling job (4 the right view, 5 the left), to test whether the
+// later view overwrites the earlier view's samples: if the smoke comes back in the left eye with 4, it is an overwrite.
 static volatile int g_lsFix = 0;
+// Build 271: [Fix] ParticleLightingOneEye (default 1): with two views the right view's LightSampling job is skipped and the right
+// eye uses the left view's particle light samples (both views share one 256 x 256 sample atlas, and the right view's run spoils the
+// samples: RigB 270 ride dust left eye only, in both eyes with the right job skipped). Only with two views (g_rectsFor == 2), so one
+// view, Rebuilt Stereo and alternate eye are untouched. Live `lsoneeye 0|1`; a non-zero `lsfix` overrides it.
+static volatile int g_lsOneEye = 1;
 static thread_local int t_lsView = -1;
 static thread_local const int* t_lsRec = nullptr;
-static volatile LONG c_lsCalls = 0, c_lsSet = 0, g_lsLog = 0;
+static volatile LONG c_lsCalls = 0, c_lsSet = 0, g_lsLog = 0, g_lsLog2 = 0, c_lsSkipped = 0;
 static uint8_t* g_lsCtxRet = nullptr;
 using FnLsView = void*(__fastcall*)(uint64_t, uint8_t*, void*, void*, void*, void*, void*, void*);
 static FnLsView o_lsView;
 static void* __fastcall H_LsView(uint64_t idx, uint8_t* view, void* c, void* d, void* e, void* f, void* g, void* h) {
     const int prev = t_lsView; const int* prevRec = t_lsRec;
+    const int m = g_lsFix ? g_lsFix : (g_lsOneEye ? 4 : 0);
+    if ((m == 4 || m == 5) && g_rectsFor == 2 && view) {
+        bool right = false;
+        __try { right = reinterpret_cast<const int*>(view + 0x1f0)[0] > 0; } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        if (right == (m == 4)) { InterlockedIncrement(&c_lsSkipped); return nullptr; }
+    }
     t_lsView = int(idx & 3);
     t_lsRec = view ? reinterpret_cast<const int*>(view + 0x1f0) : nullptr;
     void* r = o_lsView(idx, view, c, d, e, f, g, h);
@@ -2913,9 +3657,14 @@ static void* __fastcall H_LsCtx(void* a, int* rect, uint64_t w, uint64_t hgt, vo
     __try {
         int vr[4] = {-1, -1, -1, -1};
         if (t_lsRec) memcpy(vr, t_lsRec, 16);
-        if (g_lsLog < 6 && InterlockedIncrement(&g_lsLog) <= 6)
-            Log("LSFIX light sampling view: index bits %d, view record rect %d %d %d %d, game rect %d %d %d %d size %llu %llu, scene width %d, views %d, mode %d",
-                t_lsView, vr[0], vr[1], vr[2], vr[3], rect[0], rect[1], rect[2], rect[3], (unsigned long long)w, (unsigned long long)hgt, int(g_sceneW), g_rectsFor, mode);
+        volatile LONG* cap = g_rectsFor == 2 ? &g_lsLog2 : &g_lsLog;
+        if (*cap < 6 && InterlockedIncrement(cap) <= 6) {
+            int sz[4] = {-1, -1, -1, -1};
+            __try { if (w > 0x10000) memcpy(sz, reinterpret_cast<const void*>(w), 8); if (hgt > 0x10000) memcpy(sz + 2, reinterpret_cast<const void*>(hgt), 8); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+            Log("LSFIX light sampling view: index bits %d, view record rect %d %d %d %d, game rect %d %d %d %d, arg3 %p -> %d %d, arg4 %p -> %d %d, scene width %d, views %d, mode %d",
+                t_lsView, vr[0], vr[1], vr[2], vr[3], rect[0], rect[1], rect[2], rect[3], reinterpret_cast<void*>(w), sz[0], sz[1],
+                reinterpret_cast<void*>(hgt), sz[2], sz[3], int(g_sceneW), g_rectsFor, mode);
+        }
         const int sw = g_sceneW;
         if (mode && g_rectsFor == 2 && sw > 0 && rect[0] == 0 && rect[1] == 0) {
             const bool right = mode == 1 ? t_lsView == 1 : mode == 2 ? t_lsView == 2 : vr[0] > 0;
@@ -2926,8 +3675,52 @@ static void* __fastcall H_LsCtx(void* a, int* rect, uint64_t w, uint64_t hgt, vo
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return o_lsCtx(a, rect, w, hgt, e, f, g, h);
 }
+
+// Build 277 probe (Steve's 276 run, 2026-12-21: BTs in the right eye only). SCAN_HOLO_ANSWER.md section 4: SimpleGeneratedMesh
+// (prepare exe+0x365f4d0) and RopeMesh (prepare exe+0x366ced0) keep a per-view table sized once at set-up and do not hide on a
+// failed lookup, so one set up under one view would draw in one eye for its whole life. Read only: counts prepares per class,
+// the table entry count (drawable +0x78) seen with two views, and the draw bits 23/24 of drawable +0x28 after the prepare.
+// MESHPROBE line every 5 s while the classes are active. [Lab] MeshProbe (default 1, logging only).
+struct MeshProbe { const char* name; const char* sig; volatile LONG calls, one, two, other, drawn; void* (__fastcall* orig)(uint8_t*, void*, void*, void*, void*, void*, void*, void*); };
+static MeshProbe g_meshProbe[2] = {
+    { "SimpleGeneratedMesh", "40 53 56 41 54 41 55 41 57 48 83 EC 50 48 83 79 34 00 48 8D 71 A0 4C 8B" },
+    { "RopeMesh", "48 89 5C 24 18 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 E0 FB FF FF" } };
+template <int I> static void* __fastcall H_MeshPrep(uint8_t* d, void* b, void* c, void* e, void* f, void* g, void* h, void* k) {
+    MeshProbe& m = g_meshProbe[I];
+    void* r = m.orig(d, b, c, e, f, g, h, k);
+    InterlockedIncrement(&m.calls);
+    if (g_rectsFor == 2 && d) {
+        __try {
+            const int n = *reinterpret_cast<const int*>(d + 0x78);
+            InterlockedIncrement(n == 1 ? &m.one : n == 2 ? &m.two : &m.other);
+            if (*reinterpret_cast<const uint32_t*>(d + 0x28) & 0x1800000u) InterlockedIncrement(&m.drawn);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    return r;
+}
+static void InstallMeshProbe() {
+    if (!IniInt(L"Lab", L"MeshProbe", 1)) return;
+    void* hooks[2] = { reinterpret_cast<void*>(&H_MeshPrep<0>), reinterpret_cast<void*>(&H_MeshPrep<1>) };
+    for (int i = 0; i < 2; ++i) {
+        int n = 0;
+        uint8_t* at = Scan(g_meshProbe[i].sig, &n);
+        MH_STATUS st = MH_ERROR_FUNCTION_NOT_FOUND;
+        if (n == 1 && at[-1] == 0xCC) { st = MH_CreateHook(at, hooks[i], reinterpret_cast<void**>(&g_meshProbe[i].orig)); if (st == MH_OK) st = MH_EnableHook(at); }
+        Log("MESHPROBE %s prepare: %d matches (exe+0x%llx), hook %s", g_meshProbe[i].name, n, n == 1 ? (unsigned long long)(at - g_base) : 0ull, MH_StatusToString(st));
+    }
+}
+static void MeshProbeReport() {
+    for (auto& m : g_meshProbe) {
+        const LONG c = InterlockedExchange(&m.calls, 0);
+        if (!c) continue;
+        Log("MESHPROBE %s: prepares %ld; with two views: table entries 1: %ld, 2: %ld, other: %ld, draw bits set after prepare %ld", m.name, c,
+            InterlockedExchange(&m.one, 0), InterlockedExchange(&m.two, 0), InterlockedExchange(&m.other, 0), InterlockedExchange(&m.drawn, 0));
+    }
+}
 static void InstallLightSamplingFix() {
     g_lsFix = IniInt(L"Fix", L"LightSamplingPerEye", 0);
+    g_lsOneEye = IniInt(L"Fix", L"ParticleLightingOneEye", 1) ? 1 : 0;
+    Log("LSFIX particle lighting from one eye (ParticleLightingOneEye) %d", int(g_lsOneEye));
     uint8_t* v = g_sigs[S_LSVIEW].at; uint8_t* site = g_sigs[S_LSCTX].at;
     if (!v || !site || site[0] != 0xE8) { Log("LSFIX light sampling: not found (view %p, call %p), not installed", v, site); return; }
     uint8_t* callee = Rip(site, 1, 5);
@@ -3002,7 +3795,6 @@ static void SetFaceFix(bool on) {
 
 // Clouds (HOOK_MAP 13.4): the game draws one cloud picture, half the two-eye target, with one camera, and both eyes sample it
 // at whole-target UV. The fix runs the cloud renderer once per view, each run drawing only into that view's part.
-static uint8_t* g_cloudJob = nullptr;
 static int g_cloudPass = -1;          // view being drawn (cloud renderer hook), -1 outside
 static int g_cloudX = 0, g_cloudW = 0, g_cloudSetW = 0, g_cloudSetH = 0;
 static float g_cloudUv[4];
@@ -3261,6 +4053,9 @@ static uint32_t g_scratchCap = 0;
 static std::atomic<uint32_t> g_scratchLast{0};
 static std::atomic<uint64_t> g_scratchResets{0};
 static std::atomic<uint32_t> g_heldMenuMb{30};
+static volatile int g_heldLayout = 1;     // [Fix] HeldMenuLayout (build 272), see LayoutUpdate
+static volatile int g_heldLayoutPct = 40;  // [Fix] HeldMenuLayoutPct
+static volatile int g_heldLayoutSlow = 1;  // [Fix] HeldMenuLayoutSlow (build 285), see LayoutUpdate
 static int g_heldMenuFix = 1;                       // [Fix] HeldMenuHold
 static volatile int g_uiFull = 0;                   // lab: the whole UI target to the slot (both halves), to compare them
 // Held game menu, whole UI (Issue 3, build 112): Steve's delivery terminal (build 111 snapshot DSVR_20261203_163515_ui) is laid
@@ -3329,15 +4124,33 @@ static uintptr_t __fastcall H_IntroTick(uint8_t* seq, float dt) {
     return o_introTick(seq, dt);
 }
 static bool IntroLive(ULONGLONG now) { const ULONGLONG at = g_introTickAt.load(); return at && now - at < 500; }
+// Upload pools (build 265, Steve's RigA crash 2026-12-20 on build 253): the device's per-frame GPU upload pools at device +0x5b8940
+// (two frame halves 0xb80 apart, kinds 0..2 at 0x1c0 apart; +0xc0 used, +0x140 capacity). Kind 0 is 124 MB and filled up with two
+// views at a heavy spot (Main thread, exe+0x1964080 -> fixed scratch exe+0x1963090 -> game's fatal exe+0x1950640). Highest use per 5 s.
+static std::atomic<uint32_t> g_upPeak[3]{};
+static uint32_t g_upCap[3]{};
+static void UploadPoolSample(uint8_t* dev) {
+    for (int k = 0; k < 3; ++k)
+        for (int h = 0; h < 2; ++h) {
+            uint8_t* pool = dev + 0x5b8940 + h * 0xb80 + k * 0x1c0;
+            const uint32_t used = *reinterpret_cast<uint32_t*>(pool + 0xc0);
+            g_upCap[k] = *reinterpret_cast<uint32_t*>(pool + 0x140);
+            uint32_t o = g_upPeak[k].load();
+            while (used > o && !g_upPeak[k].compare_exchange_weak(o, used)) {}
+        }
+}
+
 static void* __fastcall H_ScratchReset(uint8_t* a) {
     uint8_t* dev = g_pDevice ? *g_pDevice : nullptr;
     if (dev && a == dev + 0x9c0) {
+        __try { UploadPoolSample(dev); } __except (EXCEPTION_EXECUTE_HANDLER) {}
         const uint32_t used = *reinterpret_cast<uint32_t*>(a + 0xc0);
         g_scratchCap = *reinterpret_cast<uint32_t*>(a + 0x140);
         uint32_t o = g_scratchPeak.load();
         while (used > o && !g_scratchPeak.compare_exchange_weak(o, used)) {}
         g_scratchLast = used;
         ++g_scratchResets;
+        g_bcFrame.fetch_add(1, std::memory_order_relaxed);
         if (used >= g_heldMenuMb.load() * 1048576u) { g_lastDrawnSerial = g_poseSerial; g_lastDrawnViews = g_rectsFor; }
     }
     return o_scratchReset(a);
@@ -4550,10 +5363,19 @@ static void* __fastcall H_Gvu(uint8_t* mgr, void* timer) {
                     else { gameRect = true; static LONG s_gameRectLogs = 0; if (InterlockedIncrement(&s_gameRectLogs) <= 20) Log("VIEWS alternate eye: the game set its own rectangle %d,%d..%d,%d (ours %d..%d): set the halves again", full[0], full[1], full[2], full[3], g_rects[0], g_rects[2]); }
                 }
             }
+            bool gameTwo = false;  // build 286 lab
+            if (g_rectFix && arr && nr == 2 && g_rectsFor == 2) {
+                const int32_t* a0 = reinterpret_cast<int32_t*>(arr); const int32_t* a1 = reinterpret_cast<int32_t*>(arr + 0x30);
+                if (memcmp(a0, g_rects, 16) != 0 || memcmp(a1, g_rects + 4, 16) != 0) {
+                    gameTwo = true; InterlockedIncrement(&c_rectFixed);
+                    static LONG s_l = 0; if (InterlockedIncrement(&s_l) <= 20) Log("LAB rectfix: the game set two rectangles %d..%d and %d..%d (ours %d..%d, %d..%d): set the halves again", a0[0], a0[2], a1[0], a1[2], g_rects[0], g_rects[2], g_rects[4], g_rects[6]);
+                    full[0] = std::min(a0[0], a1[0]); full[1] = std::min(a0[1], a1[1]); full[2] = std::max(a0[2], a1[2]); full[3] = std::max(a0[3], a1[3]);
+                }
+            }
             static int rectsSwapped = 0;
             const bool sizeChanged = g_rectsFor == want && ((full[2] != (want == 3 ? 2 * g_rects[2] - g_rects[0] : std::max(g_rects[2], g_rects[6]))) || full[3] != g_rects[3] || rectsSwapped != g_swapRects);
             rectsSwapped = g_swapRects;
-            if (arr && full[2] > full[0] && full[3] > full[1] && (nr != (want == 3 ? 1 : want) || g_rectsFor != want || sizeChanged || gameRect)) {
+            if (arr && full[2] > full[0] && full[3] > full[1] && (nr != (want == 3 ? 1 : want) || g_rectsFor != want || sizeChanged || gameRect || gameTwo)) {
                 int32_t* r = g_rects;
                 r[0] = full[0]; r[1] = full[1]; r[2] = full[2]; r[3] = full[3];
                 r[4] = full[0]; r[5] = full[1]; r[6] = full[2]; r[7] = full[3];
@@ -4573,11 +5395,62 @@ static void* __fastcall H_Gvu(uint8_t* mgr, void* timer) {
                 Log("VIEWS %d rectangle(s) over %dx%d (left eye 0..%d, right eye %d..%d)", want, g_renderW, g_renderH, r[2], r[4], r[6]);
             }
         }
+        if (InterlockedExchange(&g_vpDump, 0)) {  // build 286 lab
+            const int32_t n = *reinterpret_cast<int32_t*>(mgr + 0x88);
+            uint8_t** vps = *reinterpret_cast<uint8_t***>(mgr + 0x90);
+            const uint8_t* vm = (g_pViewModes && *g_pViewModes) ? *g_pViewModes : nullptr;
+            Log("VPDUMP %d viewport(s), view modes %d %d %d %d, main view %d", n, vm ? vm[0] : -9, vm ? vm[1] : -9, vm ? vm[2] : -9, vm ? vm[3] : -9, g_pMainViewIndex ? *g_pMainViewIndex : -9);
+            for (int i = 0; i < n && i < 8 && vps; ++i) {
+                uint8_t* vp = vps[i];
+                if (!vp) { Log("VPDUMP vp %d null", i); continue; }
+                const int32_t nr = *reinterpret_cast<int32_t*>(vp + 0x5f8);
+                const int32_t* ar = *reinterpret_cast<int32_t**>(vp + 0x600);
+                char buf[400]; int o = snprintf(buf, sizeof buf, "VPDUMP vp %d %p: %d rect(s)", i, vp, nr);
+                for (int k = 0; k < nr && k < 4 && ar; ++k) o += snprintf(buf + o, sizeof buf - o, " [%d %d %d %d]", ar[k * 12], ar[k * 12 + 1], ar[k * 12 + 2], ar[k * 12 + 3]);
+                Log("%s", buf);
+            }
+        }
+        {  // build 286 lab MirrorMono: the private room sink mirror sets view 0's mode to 2 and both views to the whole width:
+           // the game draws the mirror's reflection with view 0. Leave view 0 to the game, draw view 1 in the right half, both eyes get it.
+            const int32_t n = *reinterpret_cast<int32_t*>(mgr + 0x88);
+            uint8_t* v0 = n > 0 ? **reinterpret_cast<uint8_t***>(mgr + 0x90) : nullptr;
+            const uint8_t* vm = (g_pViewModes && *g_pViewModes) ? *g_pViewModes : nullptr;
+            if (v0 && o_setRects && vm) {
+                const int32_t nr = *reinterpret_cast<int32_t*>(v0 + 0x5f8);
+                int32_t* arr = *reinterpret_cast<int32_t**>(v0 + 0x600);
+                const bool want = g_mirrorMono && g_rectsFor == 2 && vm[0] == 2 && nr == 2 && arr && g_renderW > 0;
+                if (want) {
+                    const int32_t W = g_renderW, H = g_renderH;
+                    int32_t* a1 = reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(arr) + 0x30);
+                    if (!(a1[0] == W / 2 && a1[2] == W && a1[1] == 0 && a1[3] == H)) {
+                        memcpy(g_mirrorRects, arr, 16);
+                        g_mirrorRects[4] = W / 2; g_mirrorRects[5] = 0; g_mirrorRects[6] = W; g_mirrorRects[7] = H;
+                        struct { int32_t count, pad; int32_t* p; } list = {2, 0, g_mirrorRects};
+                        o_setRects(v0, &list, 0);
+                        if (!g_mirrorActive) InterlockedIncrement(&c_mirrorScenes);
+                        g_mirrorActive = 1;
+                        Log("LAB mirrormono: view 0 mode 2, game rectangles %d..%d: view 0 left to the game, view 1 drawn in %d..%d, both eyes get it", g_mirrorRects[0], g_mirrorRects[2], W / 2, W);
+                    }
+                } else if (g_mirrorActive) {
+                    g_mirrorActive = 0;
+                    if (g_rectsFor == 2 && arr) {
+                        struct { int32_t count, pad; int32_t* p; } list = {2, 0, g_rects};
+                        o_setRects(v0, &list, 0);
+                    }
+                    Log("LAB mirrormono: view 0 mode %d again, eye halves set back (%d..%d, %d..%d)", vm[0], g_rects[0], g_rects[2], g_rects[4], g_rects[6]);
+                }
+            }
+        }
         CsProbeFrame(g_mainCallsThisFrame);
         g_mainCallsThisFrame = 0;
         if (g_rectsFor == 3) { g_altParity ^= 1; InterlockedIncrement(&c_altEye[g_altParity]); }
+        if (MirStereo()) { g_mirParity ^= 1; InterlockedIncrement(&c_mirEye[g_mirParity]); }
         Seq('V', 0);
         if (g_rectsFor == 2 && g_modeFix && g_pViewModes && *g_pViewModes) (*g_pViewModes)[1] = 0;
+        if (g_rectsFor == 2 && g_mode0Fix && g_pViewModes && *g_pViewModes) {  // build 286 lab: the private room mirror sets view 0's mode to 2
+            uint8_t& m0 = (*g_pViewModes)[0];
+            if (m0 != 0) { if (!g_mode0Seen) { g_mode0Seen = 1; Log("LAB view 0 mode was %d, set to 0 (mode0fix)", int(m0)); } InterlockedIncrement(&c_mode0Fixed); m0 = 0; }
+        }
         OcclusionForViews(g_rectsFor == 2);
     } __except (EXCEPTION_EXECUTE_HANDLER) { Log("VIEWS view manager read faulted"); }
     t_modUs += UsNow() - t0;
@@ -4663,6 +5536,8 @@ static void* __fastcall H_Final(void* a, void* b, void* c, void* d, void* e, voi
         // Scene not drawn this frame (frame scratch under HeldOneViewMB) and last drawn with one view: left half only.
         m.leftOnly = g_heldOneViewMono && !m.mono && g_lastDrawnViews.load() == 3 && g_scratchLast.load() < g_heldOneViewMb.load() * 1048576u;
         if (m.leftOnly) m.altEye = -1;
+        m.rightOnly = !m.mono && !m.leftOnly && g_rectsFor == 2 && g_mirrorActive;
+        if (m.rightOnly && MirStereo()) m.altEye = g_mirParity;  // build 288 lab: only this eye was drawn, in the right half
         if (g_gtrMax) GTrace('F', m.serial);
         g_fifoHead = head + 1;
         if (head + 1 - g_fifoTail.load() > kFifo - 1) g_fifoTail = head + 2 - kFifo;
@@ -4699,7 +5574,13 @@ static void* __fastcall H_Present(void* sc) {
                     Log("HELDVIEW %s", m.leftOnly ? "held picture drawn with one view: both eyes get its left half" : "scene drawn again: eyes from their own halves");
                 }
                 int halfRect[4] = {m.rect[0], m.rect[1], m.rect[0] + (m.rect[2] - m.rect[0]) / 2, m.rect[3]};
-                const bool ok = XrSubmitFrame(m.scene, m.sceneState, m.leftOnly ? halfRect : m.rect, m.ui, m.uiState, m.serial, m.leftOnly, !(g_uiFull || heldWhole), m.altEye);
+                int rightRect[4] = {m.rect[0] + (m.rect[2] - m.rect[0]) / 2, m.rect[1], m.rect[2], m.rect[3]};
+                // build 288 lab MirrorStereo: one eye drawn in the right half; XrSubmitFrame reads an alternate eye from the left
+                // half of the rectangle it gets, so give it one twice as wide that starts at the right half
+                const bool mirAlt = m.rightOnly && m.altEye >= 0;
+                int mirRect[4] = {rightRect[0], m.rect[1], rightRect[0] + 2 * (rightRect[2] - rightRect[0]), m.rect[3]};
+                const bool ok = XrSubmitFrame(m.scene, m.sceneState, m.leftOnly ? halfRect : mirAlt ? mirRect : m.rightOnly ? rightRect : m.rect, m.ui, m.uiState, m.serial,
+                                              m.leftOnly || (m.rightOnly && !mirAlt), !(g_uiFull || heldWhole), mirAlt ? m.altEye : m.rightOnly ? -1 : m.altEye);
                 if (!ok) InterlockedIncrement64(&c_submitFail);
                 if (g_gtrMax) GTrace('P', m.serial, ok ? 1 : 0, uint32_t(head - tail));
             }
@@ -5441,11 +6322,34 @@ static FnXInput o_xinput[5];  // 0 XINPUTUAP, 1 xinput1_4, 2 xinput1_4 #100 (Get
 static std::atomic<uint32_t> c_xinputBtnSeen{0}, c_wgiBtnSeen{0};
 static std::atomic<uint32_t> c_xinput{0};
 static thread_local bool t_modPadRead = false;  // the mod's own pad read: XINPUTUAP goes through Windows.Gaming.Input, so it must not be blanked
+// Build 262 (GitHub issue 1, Xbox pad over Virtual Desktop: Insert opened the menu, both sticks did not): the pad as the game
+// itself last read it, in XInput layout, taken before any blank. The menu poll uses it when its own XInput read finds no pad.
+static std::atomic<uint32_t> g_gamePadButtons{0};  // XInput button bits
+static std::atomic<uint32_t> g_gamePadStick{0};    // left stick: x in the low 16 bits, y in the high 16 bits
+static std::atomic<ULONGLONG> g_gamePadAt{0};
+static std::atomic<int> g_gamePadPath{0};          // 1 XInput, 2 Windows.Gaming.Input
+static void NoteGamePad(int path, uint32_t buttons, short lx, short ly) {
+    g_gamePadButtons = buttons;
+    g_gamePadStick = uint32_t(uint16_t(lx)) | (uint32_t(uint16_t(ly)) << 16);
+    g_gamePadPath = path;
+    g_gamePadAt = GetTickCount64();
+}
 template <int K>
 static DWORD WINAPI H_XInput(DWORD pad, void* state) {
     if (t_modPadRead) return o_xinput[K](pad, state);
     ++c_xinput;
     const DWORD r = o_xinput[K](pad, state);
+    {   // Build 262 probe: who calls, and what comes back (once per hook and result).
+        static std::atomic<uint32_t> seen{0};
+        const uint32_t bit = (r == 0 ? 1u : 2u) << (K * 2);
+        if (!(seen.fetch_or(bit) & bit)) {
+            HMODULE m = nullptr;
+            wchar_t name[MAX_PATH] = L"?";
+            if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, static_cast<LPCWSTR>(_ReturnAddress()), &m)) GetModuleFileNameW(m, name, MAX_PATH);
+            Log("PAD probe XInput hook %d: first result %lu for slot %lu, caller %ls+0x%llx", K, r, pad, wcsrchr(name, L'\\') ? wcsrchr(name, L'\\') + 1 : name, (unsigned long long)(reinterpret_cast<uintptr_t>(_ReturnAddress()) - reinterpret_cast<uintptr_t>(m)));
+        }
+    }
+    if (r == 0) { const WORD* w = static_cast<const WORD*>(state); NoteGamePad(1, w[2], short(w[4]), short(w[5])); }
     if (r == 0 && (g_menuOpen.load() || g_padSwallow.load())) {
         if (static_cast<WORD*>(state)[2] & 0x030F) ++c_xinputBtnSeen;  // D-pad, LB, RB seen before the blank
         const DWORD packet = *static_cast<DWORD*>(state);
@@ -5453,6 +6357,39 @@ static DWORD WINAPI H_XInput(DWORD pad, void* state) {
         *static_cast<DWORD*>(state) = packet;
     }
     return r;
+}
+// Build 262 probe: GetRawInputBuffer (the Steam overlay hooks it; its virtual pad may arrive there as HID reports).
+typedef unsigned __int64 QWORD;  // NEXTRAWINPUTBLOCK needs it
+using FnRawBuf = UINT(WINAPI*)(PRAWINPUT, PUINT, UINT);
+static FnRawBuf o_rawBuf;
+static std::atomic<uint32_t> c_rawBufCalls{0}, c_rawBufHid{0}, c_rawBufOther{0};
+static UINT WINAPI H_RawBuf(PRAWINPUT data, PUINT size, UINT hs) {
+    const UINT n = o_rawBuf(data, size, hs);
+    ++c_rawBufCalls;
+    if (data && n != UINT(-1) && n > 0) {
+        PRAWINPUT ri = data;
+        for (UINT i = 0; i < n; ++i) {
+            if (ri->header.dwType == RIM_TYPEHID) ++c_rawBufHid; else ++c_rawBufOther;
+            ri = NEXTRAWINPUTBLOCK(ri);
+        }
+    }
+    return n;
+}
+// Build 262 probe: a private copy of xinput1_4 (renamed), to see whether the pad can be read past the Steam overlay's hooks.
+static FnXInput g_xinputCopy = nullptr;
+static void LoadXInputCopy() {
+    static bool tried = false;
+    if (tried) return;
+    tried = true;
+    wchar_t sys[MAX_PATH], tmp[MAX_PATH], dst[MAX_PATH];
+    GetSystemDirectoryW(sys, MAX_PATH);
+    wcscat_s(sys, L"\\xinput1_4.dll");
+    GetTempPathW(MAX_PATH, tmp);
+    swprintf_s(dst, L"%sdsvr_xin14.dll", tmp);
+    CopyFileW(sys, dst, FALSE);
+    HMODULE m = LoadLibraryW(dst);
+    g_xinputCopy = m ? reinterpret_cast<FnXInput>(GetProcAddress(m, "XInputGetState")) : nullptr;
+    Log("PAD private xinput copy %ls: %s", dst, g_xinputCopy ? "loaded" : "failed");
 }
 // Keyboard: raw input key presses are blanked while the menu is open (key releases pass, so nothing sticks).
 using FnRaw = UINT(WINAPI*)(HRAWINPUT, UINT, LPVOID, PUINT, UINT);
@@ -5488,8 +6425,16 @@ static HRESULT STDMETHODCALLTYPE H_WgiRead(ABI::Windows::Gaming::Input::IGamepad
     const HRESULT h = o_wgiRead(g, r);
     if (t_modPadRead) return h;
     ++c_wgi;
+    if (SUCCEEDED(h) && r) {
+        // Windows.Gaming.Input button bits to XInput's: Menu, View, A, B, X, Y, D-pad up/down/left/right, LB, RB, L3, R3.
+        static const uint16_t kMap[14] = {0x0010, 0x0020, 0x1000, 0x2000, 0x4000, 0x8000, 0x0001, 0x0002, 0x0004, 0x0008, 0x0100, 0x0200, 0x0040, 0x0080};
+        const unsigned wb = unsigned(r->Buttons);
+        uint32_t xb = 0;
+        for (int i = 0; i < 14; ++i) if (wb & (1u << i)) xb |= kMap[i];
+        NoteGamePad(2, xb, short(std::clamp(r->LeftThumbstickX, -1.0, 1.0) * 32767), short(std::clamp(r->LeftThumbstickY, -1.0, 1.0) * 32767));
+    }
     if (SUCCEEDED(h) && r && (g_menuOpen.load() || g_padSwallow.load())) {
-        if (unsigned(r->Buttons) & 0x0C0F) ++c_wgiBtnSeen;  // D-pad, LB, RB seen before the blank
+        if (unsigned(r->Buttons) & 0x0FC0) ++c_wgiBtnSeen;  // D-pad, LB, RB seen before the blank (mask fixed in build 262)
         const UINT64 t = r->Timestamp;
         memset(r, 0, sizeof *r);
         r->Timestamp = t;
@@ -5501,7 +6446,7 @@ static void TryHookWgi() {
     using namespace ABI::Windows::Gaming::Input;
     using Microsoft::WRL::ComPtr;
     static int tries = 0;
-    if (g_wgiHooked || tries > 30) return;
+    if (g_wgiHooked || tries > 600) return;  // build 262: tried every 2 s for 20 minutes, also when the mod's own XInput read sees no pad
     ++tries;
     const HRESULT ri = RoInitialize(RO_INIT_MULTITHREADED);
     ComPtr<IGamepadStatics> statics;
@@ -5520,7 +6465,7 @@ static void TryHookWgi() {
             g_wgiHooked = st == MH_OK;
             Log("PAD hook Windows.Gaming.Input GetCurrentReading: %s (%u pad(s))", st == MH_OK ? "in place" : MH_StatusToString(st), n);
         }
-    } else if (tries == 1 || tries == 30) Log("PAD Windows.Gaming.Input: %u pad(s), hr %08lx (try %d)", n, (unsigned long)h, tries);
+    } else if (tries == 1 || tries == 30 || tries == 600) Log("PAD Windows.Gaming.Input: %u pad(s), hr %08lx (try %d)", n, (unsigned long)h, tries);
     if (SUCCEEDED(ri)) RoUninitialize();
 }
 static void MenuCloseLog() {
@@ -5554,10 +6499,50 @@ static BOOL WINAPI H_ReadFile(HANDLE h, LPVOID b, DWORD n, LPDWORD rd, LPOVERLAP
 using FnSiAction = uint8_t*(__fastcall*)(void*, uint8_t*, uint64_t, uint64_t);
 static FnSiAction o_siDigital, o_siAnalog;
 static std::atomic<uint32_t> c_siDigital{0}, c_siAnalog{0}, c_siBlanked{0};
+static std::atomic<uint32_t> c_siDigitalTotal{0};  // build 262: never reset, for the Steam-Input-only log line
 static bool g_siHooked = false;
+// Build 262 (GitHub issue 1): with Steam Input on, the game reads the pad only through Steam Input digital actions, and those are
+// named after the pad's buttons (ds_cross, ds_left_analog = L3, ds_right_analog = R3, ... strings in ds.exe 1.0.0.4). The game's
+// own GetDigitalActionData calls are watched; the handle for each name comes from GetDigitalActionHandle (slot read from
+// steam_api64's flat wrapper), asked on the game's own thread at most once a second until Steam knows them.
+using FnSiHandle = uint64_t(__fastcall*)(void*, const char*);
+static int g_siHandleSlot = -1;
+struct SiButton { const char* name; uint16_t bit; };
+static const SiButton kSiButtons[] = {{"ds_up", 0x0001}, {"ds_down", 0x0002}, {"ds_left", 0x0004}, {"ds_right", 0x0008},
+                                      {"ds_start", 0x0010}, {"ds_select", 0x0020}, {"ds_left_analog", 0x0040}, {"ds_right_analog", 0x0080},
+                                      {"ds_left_1", 0x0100}, {"ds_right_1", 0x0200}, {"ds_cross", 0x1000}, {"ds_circle", 0x2000},
+                                      {"ds_square", 0x4000}, {"ds_triangle", 0x8000}};
+static uint64_t g_siHandles[14];
+static std::atomic<bool> g_siHandlesKnown{false};
+static std::atomic<uint32_t> g_siButtons{0};       // XInput layout, from the game's last reads
+static std::atomic<ULONGLONG> g_siButtonsAt{0};
+static void SiNoteDigital(void* self, uint64_t action, const uint8_t* r) {
+    if (!g_siHandlesKnown.load()) {
+        static ULONGLONG lastAsk = 0;
+        const ULONGLONG now = GetTickCount64();
+        if (g_siHandleSlot < 0 || now - lastAsk < 1000) return;
+        lastAsk = now;
+        FnSiHandle get = reinterpret_cast<FnSiHandle>((*reinterpret_cast<void***>(self))[g_siHandleSlot / 8]);
+        int known = 0;
+        for (int i = 0; i < 14; ++i) if ((g_siHandles[i] = get(self, kSiButtons[i].name)) != 0) ++known;
+        if (known < 2 || !g_siHandles[6] || !g_siHandles[7]) return;
+        g_siHandlesKnown = true;
+        Log("PAD Steam Input button actions: %d of 14 known (L3 %llu, R3 %llu)", known, (unsigned long long)g_siHandles[6], (unsigned long long)g_siHandles[7]);
+    }
+    for (int i = 0; i < 14; ++i) {
+        if (g_siHandles[i] != action) continue;
+        uint32_t b = g_siButtons.load();
+        b = (r[0] && r[1]) ? (b | kSiButtons[i].bit) : (b & ~uint32_t(kSiButtons[i].bit));
+        g_siButtons = b;
+        g_siButtonsAt = GetTickCount64();
+        break;
+    }
+}
 static uint8_t* __fastcall H_SiDigital(void* self, uint8_t* ret, uint64_t ctrl, uint64_t action) {
     uint8_t* r = o_siDigital(self, ret, ctrl, action);
     ++c_siDigital;
+    ++c_siDigitalTotal;
+    if (r && !t_modPadRead) SiNoteDigital(self, action, r);  // before the blank below
     if (r && !t_modPadRead && (g_menuOpen.load() || g_padSwallow.load())) { r[0] = 0; ++c_siBlanked; }
     return r;
 }
@@ -5579,6 +6564,14 @@ static void TryHookSteamInput() {
     auto find = reinterpret_cast<FnFind>(GetProcAddress(sa, "SteamInternal_FindOrCreateUserInterface"));
     const uint8_t* dig = reinterpret_cast<const uint8_t*>(GetProcAddress(sa, "SteamAPI_ISteamInput_GetDigitalActionData"));
     const uint8_t* ana = reinterpret_cast<const uint8_t*>(GetProcAddress(sa, "SteamAPI_ISteamInput_GetAnalogActionData"));
+    if (const uint8_t* hd = reinterpret_cast<const uint8_t*>(GetProcAddress(sa, "SteamAPI_ISteamInput_GetDigitalActionHandle"))) {
+        // call or jmp qword ptr [rax + disp8] (FF 50 / FF 60) or [rax + disp32] (FF 90 / FF A0).
+        for (int i = 0; i < 40 && g_siHandleSlot < 0; ++i) {
+            if (hd[i] != 0xFF) continue;
+            if (hd[i + 1] == 0x50 || hd[i + 1] == 0x60) g_siHandleSlot = hd[i + 2];
+            else if (hd[i + 1] == 0x90 || hd[i + 1] == 0xA0) g_siHandleSlot = *reinterpret_cast<const int32_t*>(hd + i + 2);
+        }
+    }
     if (!getUser || !find || !dig || !ana) { if (tries == 1) Log("PAD Steam Input: steam_api64 exports missing"); return; }
     // Read the slots from the flat wrappers: "call qword ptr [rax + disp8]" = FF 50 xx.
     int sd = -1, sn = -1;
@@ -5592,7 +6585,7 @@ static void TryHookSteamInput() {
     MH_STATUS b = MH_CreateHook(vt[sn / 8], reinterpret_cast<void*>(&H_SiAnalog), reinterpret_cast<void**>(&o_siAnalog));
     if (b == MH_OK) b = MH_EnableHook(vt[sn / 8]);
     g_siHooked = a == MH_OK && b == MH_OK;
-    Log("PAD hook Steam Input (interface %p, slots +0x%x +0x%x): digital %s, analog %s", si, sd, sn, MH_StatusToString(a), MH_StatusToString(b));
+    Log("PAD hook Steam Input (interface %p, slots +0x%x +0x%x, action handle +0x%x): digital %s, analog %s", si, sd, sn, g_siHandleSlot, MH_StatusToString(a), MH_StatusToString(b));
 }
 // Pad, fourth path (build 47): window key messages. Steve (build 46): the D-pad still reaches the game with the menu open (quick
 // actions, photo mode) although Windows.Gaming.Input is fully blanked and Steam Input is unused. Windows also sends a pad's
@@ -5733,6 +6726,12 @@ static void InstallInputHooks() {
     MH_STATUS st = f ? MH_CreateHook(f, reinterpret_cast<void*>(&H_Raw), reinterpret_cast<void**>(&o_raw)) : MH_ERROR_FUNCTION_NOT_FOUND;
     if (st == MH_OK) st = MH_EnableHook(f);
     Log("KEYS raw input hook: %s, menu key %#x", st == MH_OK ? "in place" : MH_StatusToString(st), g_set.menuKey);
+    {
+        void* fb = reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetRawInputBuffer"));
+        MH_STATUS sb = fb ? MH_CreateHook(fb, reinterpret_cast<void*>(&H_RawBuf), reinterpret_cast<void**>(&o_rawBuf)) : MH_ERROR_FUNCTION_NOT_FOUND;
+        if (sb == MH_OK) sb = MH_EnableHook(fb);
+        Log("PAD probe GetRawInputBuffer hook: %s", MH_StatusToString(sb));
+    }
     InstallMsgHooks();
     g_binkScreen = IniInt(L"Fix", L"MoviesOnScreen", 1);
     g_afterMovieMs = std::clamp(IniInt(L"Fix", L"AfterMovieStereoMs", 4000), 0, 20000);
@@ -5742,11 +6741,16 @@ static void InstallInputHooks() {
     g_heldOneViewMb = static_cast<uint32_t>(std::clamp(IniInt(L"Fix", L"HeldOneViewMB", 15), 1, 200));
     XrSetHeldMenuPanel(IniInt(L"Fix", L"HeldMenuPanel", 1));
     g_heldMenuWhole = IniInt(L"Fix", L"HeldMenuWholeUi", 1);
+    g_heldRectsUi = IniInt(L"Fix", L"HeldUiOneRect", 0);  // build 268: doubled subtitles on held Codec / cufflink screens (Steve 2026-12-20 A, B); default 0 until proven
     g_heldMenuMargin = std::clamp(IniInt(L"Fix", L"HeldMenuMargin", 0), 0, 400);
     XrSetHeldMenuPanelWidth(std::clamp(IniInt(L"Fix", L"HeldMenuPanelWidthCm", 320), 100, 800) / 100.0f);
     XrSetHeldMenuPanelHeight(std::clamp(IniInt(L"Fix", L"HeldMenuPanelHeightCm", 180), 50, 600) / 100.0f);
     XrSetHeldMenuAspect(IniInt(L"Fix", L"HeldMenuAspect", 0));
     g_heldMenuMb = static_cast<uint32_t>(std::clamp(IniInt(L"Fix", L"HeldMenuScratchMB", 30), 1, 200));
+    g_heldLayout = std::clamp(IniInt(L"Fix", L"HeldMenuLayout", 1), 0, 2);
+    g_heldLayoutPct = std::clamp(IniInt(L"Fix", L"HeldMenuLayoutPct", 40), 5, 100);
+    g_heldLayoutSlow = IniInt(L"Fix", L"HeldMenuLayoutSlow", 1);
+    XrSetUiLayoutProbe(g_heldLayout);
     InstallBinkHooks();
 }
 static bool GameInFront() {
@@ -5765,6 +6769,7 @@ static void PollMenu() {
     FnXInput get = ModPadGet();
     struct { DWORD packet; WORD buttons; uint8_t lt, rt; short lx, ly, rx, ry; } st{};
     WORD buttons = 0;
+    int src = 0;  // build 263: where the buttons came from, for the stick click log (names in kPadSrc below)
     static ULONGLONG lastPadScan = 0;
     static int padSlot = -1;
     const ULONGLONG now = GetTickCount64();
@@ -5777,9 +6782,83 @@ static void PollMenu() {
             padSlot = -1;
             for (DWORD p = 0; p < 4; ++p) if (get(p, &st) == 0) { padSlot = int(p); buttons = st.buttons; Log("PAD Xbox pad in slot %lu", p); break; }
         }
+        if (padSlot >= 0) src = 1;
     }
     static ULONGLONG lastWgiTry = 0;
-    if ((!g_wgiHooked || !g_siHooked) && now - lastWgiTry > 2000) { lastWgiTry = now; if (padSlot >= 0) TryHookWgi(); TryHookSteamInput(); }
+    if ((!g_wgiHooked || !g_siHooked) && now - lastWgiTry > 2000) { lastWgiTry = now; TryHookWgi(); TryHookSteamInput(); }
+    // Build 262: no pad through the mod's own xinput1_4 read. Try XINPUTUAP (works while the game window is in front), then the
+    // game's own last read (XInput or Windows.Gaming.Input, under 250 ms old).
+    static int fallbackLogged = 0;
+    // Build 262 (GitHub issue 1, reproduced on RigB): with Steam Input on for the game, the Steam overlay hides the pad from every
+    // xinput1_4 call in the process (the game's own get 1167, not connected), but a private copy of xinput1_4 under another name
+    // still reads it. Polled like the read above: the slot found, a new look at most once a second.
+    static int copySlot = -1;
+    static ULONGLONG lastCopyScan = 0;
+    if (padSlot < 0) {
+        if (copySlot >= 0 && g_xinputCopy && g_xinputCopy(DWORD(copySlot), &st) == 0) { buttons = st.buttons; src = 2; }
+        else if (now - lastCopyScan > 1000) {
+            lastCopyScan = now;
+            copySlot = -1;
+            LoadXInputCopy();
+            if (g_xinputCopy) for (DWORD p = 0; p < 4; ++p) if (g_xinputCopy(p, &st) == 0) { copySlot = int(p); buttons = st.buttons; Log("PAD Xbox pad in slot %lu through the private xinput copy: xinput1_4 sees none (Steam Input on for this game?)", p); break; }
+        }
+    } else copySlot = -1;
+    if (padSlot < 0 && copySlot < 0) {
+        // Like the xinput1_4 read above: poll only the slot found, look for one at most once a second (empty slots cost CPU).
+        static int uapSlot = -1;
+        static ULONGLONG lastUapScan = 0;
+        if (o_xinput[0] && o_xinput[0] != get) {
+            if (uapSlot >= 0 && o_xinput[0](DWORD(uapSlot), &st) == 0) { buttons = st.buttons; src = 3; }
+            else if (now - lastUapScan > 1000) {
+                lastUapScan = now;
+                uapSlot = -1;
+                for (DWORD p = 0; p < 4; ++p) if (o_xinput[0](p, &st) == 0) { uapSlot = int(p); buttons = st.buttons; if (fallbackLogged != 1) { fallbackLogged = 1; Log("PAD menu reads the pad through XINPUTUAP (slot %lu): xinput1_4 sees none", p); } break; }
+            }
+        }
+        if (!buttons && now - g_gamePadAt.load() < 250) {
+            buttons = WORD(g_gamePadButtons.load());
+            src = g_gamePadPath.load() == 2 ? 5 : 4;
+            const uint32_t s = g_gamePadStick.load();
+            st.lx = short(s & 0xFFFF);
+            st.ly = short(s >> 16);
+            if (fallbackLogged != 2 + g_gamePadPath.load()) {
+                fallbackLogged = 2 + g_gamePadPath.load();
+                Log("PAD menu reads the pad from the game's own %ls reads: the mod's own XInput read sees no pad", g_gamePadPath.load() == 2 ? L"Windows.Gaming.Input" : L"XInput");
+            }
+        }
+    }
+    // Build 262: buttons from the game's Steam Input reads (under 250 ms old), when Steam Input is on for the game.
+    static bool siLogged = false;
+    if (now - g_siButtonsAt.load() < 250) {
+        const WORD sb = WORD(g_siButtons.load());
+        if (sb && !siLogged && padSlot < 0) { siLogged = true; Log("PAD menu reads the pad's buttons from the game's Steam Input reads: the mod's own XInput read sees no pad"); }
+        if (sb && !buttons) src = 6;
+        buttons |= sb;
+    }
+    // Build 263 (GitHub issue 1 follow-up): log every stick click press and release with where the mod saw it, so one player log
+    // shows whether L3/R3 reach the mod at all. At most 20 lines a minute.
+    {
+        static WORD lastClicks = 0;
+        static ULONGLONG minuteStart = 0;
+        static int linesThisMinute = 0;
+        static const wchar_t* const kPadSrc[7] = {L"no pad", L"xinput1_4", L"private xinput copy", L"XINPUTUAP", L"game's XInput reads", L"game's Windows.Gaming.Input reads", L"game's Steam Input reads"};
+        const WORD clicks = WORD(buttons & 0x00C0);
+        if (clicks != lastClicks) {
+            if (now - minuteStart > 60000) { minuteStart = now; linesThisMinute = 0; }
+            if (++linesThisMinute <= 20)
+                Log("PAD stick click: left %s, right %s (from %ls, pad slot %d, copy slot %d, all buttons %#06x)", (clicks & 0x40) ? "down" : "up", (clicks & 0x80) ? "down" : "up", kPadSrc[src], padSlot, copySlot, buttons);
+            lastClicks = clicks;
+        }
+    }
+    // Build 262: say once when only Steam Input carries the pad (the combo cannot be seen there; the menu key still works).
+    static ULONGLONG noPadSince = 0;
+    static bool siOnlyLogged = false;
+    if (padSlot >= 0 || copySlot >= 0 || now - g_gamePadAt.load() < 2000) noPadSince = 0;
+    else if (!noPadSince) noPadSince = now;
+    else if (!siOnlyLogged && now - noPadSince > 20000 && c_siDigitalTotal.load() > 0 && !g_siHandlesKnown.load()) {
+        siOnlyLogged = true;
+        Log("PAD no pad visible to XInput or Windows.Gaming.Input for 20 s, but the game reads Steam Input (%u calls): Steam Input hides the pad from the mod, so both sticks cannot open the menu. Use the menu key, or turn Steam Input off for this game", c_siDigitalTotal.load());
+    }
     const bool front = GameInFront();
     auto key = [front](int vk) { return front && ((o_asyncKey ? o_asyncKey(vk) : GetAsyncKeyState(vk)) & 0x8000) != 0; };
     // Release the swallow once everything is let go.
@@ -5881,6 +6960,76 @@ static double g_lastSettingsCheck = 0;
 // Held game menu (Issue 3): engage after kOn held frames in a row, release after kOff drawn frames. While engaged the head
 // pose of the last drawn frame is held (XrHoldPose): the game camera stops moving under the menu and the held picture is
 // sent with the pose it was drawn with. [Fix] HeldMenuHold (default 1), lab `heldmenu 0/1`, `heldmenumb <MB>`.
+// Held menu by UI layout (build 272, Steve 2026-12-21): his second delivery (morphine, Capital Knot City) showed the terminal cut
+// off, the first and third were whole. The scratch rule only sees a menu once the game stops drawing the 3D scene under it; a
+// terminal opened while the scene is still drawn never tripped it. The UI layout probe (xr.cpp) compares the two halves of the
+// UI target: the HUD is drawn once per eye (halves the same), a whole-target menu differs. A frame whose halves differ on at
+// least g_heldLayoutPct % of the points with content (and on at least kLayoutMinPoints points) also counts as held.
+// [Fix] HeldMenuLayout: 0 off (GPU pass off too), 1 on (default), 2 probe and log only (the control). Lab heldlayout, heldlayoutpct.
+// Build 285 (Steve 2026-12-21, build 284 on RigA): a mission complete window on returning to the city was cut off, full 3D behind
+// it. His log (16:18:05 to 16:18:29) shows the window over a full-screen dimmer: all 8192 grid points carry UI (the dimmer is the
+// same in both halves), only 110 to 476 differ (2 to 12 %), so neither the 40 % share nor the 600-point floor held. A small
+// window (16:39:58 to 16:40:45 in the gaps of a flapping HELDMENU, 151 of 169 points, 89 %) also stayed under 600. Ordinary play in that log: 393 of 397 five-second lines with
+// no differing point, the other four within 7 s of a menu; the private room mirror 125 to 133 of about 415 (30 %).
+// Two slower rules besides the fast one (A: >= 600 points and >= HeldMenuLayoutPct %, as in 272):
+//   B: full-screen UI (>= 7000 of 8192 points with content) and >= 100 differing points (a window on a dimmer);
+//   C: >= 150 differing points and >= 60 % of the content (a small window).
+// B or C must hold for kLayoutSlowOn s (short dips under kLayoutDip s allowed) before the frame counts as held, and the hold ends
+// only after kLayoutSlowOff s with fewer than 50 differing points. [Fix] HeldMenuLayoutSlow (default 1, 0 = 272 behaviour).
+static const uint32_t kLayoutMinPoints = 600;  // rule A floor, of 8192 grid points
+static const uint32_t kLayoutFull = 7000, kLayoutDimDiff = 100, kLayoutSmallDiff = 150, kLayoutSmallPct = 60, kLayoutGone = 50;
+static const double kLayoutSlowOn = 1.0, kLayoutSlowOff = 0.5, kLayoutDip = 0.3;
+static bool g_layoutWhole = false, g_layoutSlowWhole = false;
+static uint32_t g_layoutC = 0, g_layoutD = 0, g_layoutPeakPct = 0, g_layoutPeakC = 0, g_layoutPeakD = 0, g_layoutPeakDC = 0;
+static uint64_t g_layoutReadsSeen = 0;
+static double g_layoutFreshT = 0, g_layoutCandSince = 0, g_layoutCandLast = 0, g_layoutLastSeen = 0;
+static void LayoutUpdate(double now) {
+    uint32_t c = 0, d = 0;
+    uint64_t reads = 0;
+    if (!g_heldLayout || !XrUiLayout(&c, &d, &reads)) { g_layoutWhole = g_layoutSlowWhole = false; g_layoutCandSince = 0; return; }
+    bool newRead = false;
+    if (reads != g_layoutReadsSeen) {
+        newRead = true;
+        g_layoutReadsSeen = reads;
+        g_layoutFreshT = now;
+        g_layoutC = c;
+        g_layoutD = d;
+        const uint32_t pct = c ? d * 100 / c : 0;
+        if (c >= kLayoutMinPoints && pct > g_layoutPeakPct) { g_layoutPeakPct = pct; g_layoutPeakC = c; }
+        if (d > g_layoutPeakD) { g_layoutPeakD = d; g_layoutPeakDC = c; }
+    }
+    // Only fresh results from two-view frames count (the probe does not run on one-view or flat-screen frames).
+    const bool fresh = now - g_layoutFreshT < 0.25 && g_rectsFor == 2;
+    const uint32_t C = g_layoutC, D = g_layoutD;
+    const bool ruleA = fresh && D >= kLayoutMinPoints && D * 100 >= C * static_cast<uint32_t>(g_heldLayoutPct);
+    const bool ruleB = fresh && C >= kLayoutFull && D >= kLayoutDimDiff;
+    const bool ruleC = fresh && D >= kLayoutSmallDiff && D * 100 >= C * kLayoutSmallPct;
+    if (g_heldLayoutSlow && newRead && fresh) {
+        if (ruleB || ruleC) {
+            if (!g_layoutCandSince || now - g_layoutCandLast > kLayoutDip) g_layoutCandSince = now;
+            g_layoutCandLast = now;
+        }
+        if (D >= kLayoutGone) g_layoutLastSeen = now;
+    }
+    if (!fresh && now - g_layoutFreshT > kLayoutSlowOff) g_layoutCandSince = 0;
+    bool slow = g_layoutSlowWhole;
+    if (!g_heldLayoutSlow) slow = false;
+    else if (!slow) slow = g_layoutCandSince && now - g_layoutCandLast <= kLayoutDip && now - g_layoutCandSince >= kLayoutSlowOn;
+    else if (now - g_layoutLastSeen > kLayoutSlowOff || g_rectsFor != 2) { slow = false; g_layoutCandSince = 0; }
+    if (slow != g_layoutSlowWhole) {
+        g_layoutSlowWhole = slow;
+        if (slow) Log("UILAYOUT slow rule: window over %s (differ %u of %u points for %.1f s), frame scratch %.1f MB%s", C >= kLayoutFull ? "a full-screen layer" : "little UI",
+                      D, C, now - g_layoutCandSince, g_scratchLast.load() / 1048576.0, g_heldLayout == 2 ? " (log only)" : "");
+        else Log("UILAYOUT slow rule off (differ %u of %u)", D, C);
+    }
+    const bool whole = ruleA || g_layoutSlowWhole;
+    if (whole != g_layoutWhole) {
+        g_layoutWhole = whole;
+        if (whole) Log("UILAYOUT whole-target menu: UI halves differ on %u of %u points with content (%u %%), frame scratch %.1f MB%s", D, C,
+                       C ? D * 100 / C : 0, g_scratchLast.load() / 1048576.0, g_heldLayout == 2 ? " (log only)" : "");
+        else Log("UILAYOUT halves match again (differ %u of %u)%s", D, C, fresh ? "" : " (no fresh two-view result)");
+    }
+}
 static int g_heldRun = 0, g_drawnRun = 0;
 static double g_heldMenuSince = 0, g_heldMenuLastLog = 0;
 static uint64_t g_heldResetsSeen = 0;
@@ -5889,8 +7038,11 @@ static void HeldMenuCheck() {
     if (resets == g_heldResetsSeen) return;  // no new frame finished since the last tick
     g_heldResetsSeen = resets;
     const uint32_t used = g_scratchLast.load();
-    const bool heldFrame = g_rectsFor == 2 && used < g_heldMenuMb.load() * 1048576u;
     const double now = Now();
+    LayoutUpdate(now);
+    const bool byScratch = g_rectsFor == 2 && used < g_heldMenuMb.load() * 1048576u;
+    const bool byLayout = g_rectsFor == 2 && g_heldLayout == 1 && g_layoutWhole;
+    const bool heldFrame = byScratch || byLayout;
     if (heldFrame) { ++g_heldRun; g_drawnRun = 0; } else { ++g_drawnRun; g_heldRun = 0; }
     const bool want = g_heldMenuFix && (g_heldMenuOn ? g_drawnRun < 2 : g_heldRun >= 8);
     if (want && !g_heldMenuOn) {
@@ -5898,8 +7050,12 @@ static void HeldMenuCheck() {
         const bool exact = XrHoldPose(true, s);
         g_heldMenuOn = true;
         g_heldMenuSince = g_heldMenuLastLog = now;
-        Log("HELDMENU on: the game stopped drawing the 3D scene with two views (frame scratch %.1f MB, under %u MB, %d frames): head pose held at serial %llu%s",
-            used / 1048576.0, g_heldMenuMb.load(), g_heldRun, (unsigned long long)s, exact ? "" : " (not in the pose ring: newest pose held)");
+        if (byScratch)
+            Log("HELDMENU on: the game stopped drawing the 3D scene with two views (frame scratch %.1f MB, under %u MB, %d frames): head pose held at serial %llu%s",
+                used / 1048576.0, g_heldMenuMb.load(), g_heldRun, (unsigned long long)s, exact ? "" : " (not in the pose ring: newest pose held)");
+        else
+            Log("HELDMENU on by UI layout: a menu laid out over the whole UI target while the scene is still drawn (halves differ on %u of %u points, frame scratch %.1f MB, %d frames): head pose held at serial %llu%s",
+                g_layoutD, g_layoutC, used / 1048576.0, g_heldRun, (unsigned long long)s, exact ? "" : " (not in the pose ring: newest pose held)");
     } else if (!want && g_heldMenuOn) {
         XrHoldPose(false, 0);
         g_heldMenuOn = false;
@@ -6222,11 +7378,297 @@ static bool TexCommand(const std::string& c, double v) {
     else return false;
     return true;
 }
+// Build 269 lab probe: ForwardSorter's input per view (the culling result: +0x20 item count, +0x28 items of 0x30 bytes; item +0x8
+// & ~0xf = render part, part +0x4 bit 3 = skip, part +0x4c technique bits, bit 23 = FullResForwardForeground). Logs per view
+// the item count and the parts with technique 23 (the scan wave quad), to see whether two views lose them before sorting.
+static volatile LONG g_fsLog = 0;
+static volatile LONG c_fsCalls = 0;
+using FnFwdSort = void(__fastcall*)(int32_t*, uint8_t*, uint8_t*, int32_t);
+static FnFwdSort o_fwdSort;
+static void __fastcall H_FwdSort(int32_t* views, uint8_t* arg, uint8_t* r8, int32_t r9) {
+    InterlockedIncrement(&c_fsCalls);
+    if (g_fsLog > 0 && InterlockedDecrement(&g_fsLog) >= 0) {
+        __try {
+            const int n = views ? views[0] : 0;
+            uint8_t** res = *reinterpret_cast<uint8_t***>(arg + 8);
+            for (int v = 0; v < n && v < 4; ++v) {
+                uint8_t* r = res[v];
+                const int cnt = *reinterpret_cast<int32_t*>(r + 0x20);
+                uint8_t* it = *reinterpret_cast<uint8_t**>(r + 0x28);
+                int t[8] = {}, skip = 0, n23 = 0;
+                char buf[1400]; int bl = 0; buf[0] = 0;
+                for (int i = 0; i < cnt && i < 200000; ++i) {
+                    uint8_t* part = reinterpret_cast<uint8_t*>(*reinterpret_cast<uint64_t*>(it + i * 0x30 + 8) & ~0xfull);
+                    if (!part) continue;
+                    const uint32_t fl = *reinterpret_cast<uint32_t*>(part + 4), tb = *reinterpret_cast<uint32_t*>(part + 0x4c);
+                    if (fl & 8) { ++skip; continue; }
+                    for (int b = 16; b < 24; ++b) if (tb & (1u << b)) ++t[b - 16];
+                    if ((tb & 0x800000) && n23 < 6) {
+                        const uint64_t* q = reinterpret_cast<const uint64_t*>(it + i * 0x30);
+                        const uint32_t* pp = reinterpret_cast<const uint32_t*>(part);
+                        bl += snprintf(buf + bl, sizeof(buf) - bl, " [%d item %llx %llx %llx %llx %llx %llx part %p: %x %x %x %x tb %x vt exe+0x%llx]", i,
+                            (unsigned long long)q[0], (unsigned long long)q[1], (unsigned long long)q[2], (unsigned long long)q[3], (unsigned long long)q[4], (unsigned long long)q[5],
+                            part, pp[0], pp[1], pp[2], pp[3], tb, (unsigned long long)(*reinterpret_cast<uint64_t*>(part) - reinterpret_cast<uint64_t>(g_base)));
+                        if (bl > int(sizeof(buf)) - 300) bl = int(sizeof(buf)) - 300;
+                    }
+                    if (tb & 0x800000) ++n23;
+                }
+                Log("FWDSORT views %d view %d result %p items %d skip %d tech16..23 %d %d %d %d %d %d %d %d (t23 %d) r8 %p r9 %d%s", n, v, r, cnt, skip,
+                    t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], n23, r8, r9, buf);
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { Log("FWDSORT read faulted"); }
+    }
+    o_fwdSort(views, arg, r8, r9);
+}
+
+// Build 269 lab probe 2: who adds render items to the views' culling results. Per call site (return address) counts, and for
+// parts with flags 0x20b2 (the scan wave's kind) the 6-frame stack. "iaprobe N" collects for N ms, then logs.
+struct IaSlot { volatile LONG64 key; volatile LONG n; volatile LONG n20b2; };
+static IaSlot g_iaSlots[512];
+static volatile LONG g_iaOn = 0;
+static uint64_t g_soWatch = 0;
+static volatile LONG64 g_wkObj = 0;  // object to look for in the walks (iaobj, or the last watched-class object seen-updated)  // vtable rva logged even without adds (iawatch)
+static volatile LONG64 g_iaStk[64][7];  // [0] = count, [1..6] stack
+static thread_local int t_soAdds = 0;
+struct SoSlot { volatile LONG64 vt; volatile LONG calls[2], adds[2], all[2]; volatile LONG64 obj; volatile LONG f28, mask[2], pm[2]; };
+static SoSlot g_soSlots[256];
+static void IaCount(uint64_t key, bool kind) {
+    uint32_t h = uint32_t((key * 0x9E3779B97F4A7C15ull) >> 55);
+    for (int k = 0; k < 512; ++k) {
+        IaSlot& sl = g_iaSlots[(h + k) & 511];
+        LONG64 cur = sl.key;
+        if (cur == LONG64(key) || (cur == 0 && InterlockedCompareExchange64(&sl.key, LONG64(key), 0) == 0) || sl.key == LONG64(key)) {
+            InterlockedIncrement(&sl.n); if (kind) InterlockedIncrement(&sl.n20b2); return;
+        }
+    }
+}
+using FnItemAdd = void(__fastcall*)(uint8_t*, uint8_t*);
+static FnItemAdd o_itemAdd;
+static void __fastcall H_ItemAdd(uint8_t* col, uint8_t* item) {
+    if (g_iaOn) {
+        bool kind = false;
+        __try {
+            const uint8_t* part = reinterpret_cast<const uint8_t*>(*reinterpret_cast<const uint64_t*>(item + 0x8) & ~0xfull);
+            kind = part && *reinterpret_cast<const uint32_t*>(part) == 0x20b2;
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        IaCount(reinterpret_cast<uint64_t>(_ReturnAddress()), kind);
+        if (kind) ++t_soAdds;
+        if (kind) {
+            void* st[7] = {};
+            const USHORT got = RtlCaptureStackBackTrace(1, 6, st, nullptr);
+            for (int k = 0; k < 64; ++k) {
+                volatile LONG64* e = g_iaStk[k];
+                if (e[0] == 0) {
+                    if (InterlockedCompareExchange64(&e[0], 1, 0) == 0) { for (int j = 0; j < 6; ++j) e[1 + j] = j < got ? LONG64(st[j]) : 0; break; }
+                }
+                bool same = true;
+                for (int j = 0; j < 6 && same; ++j) same = e[1 + j] == (j < got ? LONG64(st[j]) : 0);
+                if (same) { InterlockedIncrement64(&e[0]); break; }
+            }
+        }
+    }
+    o_itemAdd(col, item);
+}
+using FnPartSub = void(__fastcall*)(uint8_t*, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+static FnPartSub o_partSub;
+static uint8_t* volatile g_lastQ[2] = {};
+static void __fastcall H_PartSub(uint8_t* q, uintptr_t a2, uintptr_t a3, uintptr_t a4, uintptr_t a5, uintptr_t a6, uintptr_t a7, uintptr_t a8, uintptr_t a9, uintptr_t a10, uintptr_t a11, uintptr_t a12) {
+    if (!g_iaOn) { o_partSub(q, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12); return; }
+    const int before = t_soAdds;
+    o_partSub(q, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
+    const int added = t_soAdds - before;
+    __try {
+        uint8_t* obj = reinterpret_cast<uint8_t*>(a5 - 0x34);
+        const uint64_t vt = *reinterpret_cast<uint64_t*>(obj);
+        const uint32_t mask = *reinterpret_cast<uint32_t*>(q + 0xd2c);
+        const int side = (mask & 0x8000) ? 1 : 0;
+        g_lastQ[side] = q;
+        uint32_t h = uint32_t((vt * 0x9E3779B97F4A7C15ull) >> 56);
+        for (int k = 0; k < 256; ++k) {
+            SoSlot& sl = g_soSlots[(h + k) & 255];
+            if (sl.vt == LONG64(vt) || (sl.vt == 0 && InterlockedCompareExchange64(&sl.vt, LONG64(vt), 0) == 0) || sl.vt == LONG64(vt)) {
+                InterlockedIncrement(&sl.all[side]);
+                if (added) { InterlockedIncrement(&sl.calls[side]); InterlockedAdd(&sl.adds[side], added); sl.obj = LONG64(obj); if (g_soWatch && vt - reinterpret_cast<uint64_t>(g_base) == g_soWatch) g_wkObj = LONG64(obj); }
+                sl.f28 = *reinterpret_cast<LONG*>(obj + 0x28); sl.mask[side] = LONG(mask); sl.pm[side] = *reinterpret_cast<LONG*>(q + 0xcd8);
+                break;
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+struct SuSlot { volatile LONG n[2]; volatile LONG f28, f2c, fr[2]; volatile LONG64 obj; };
+static SuSlot g_su;
+using FnSeenUpd = void(__fastcall*)(uint8_t*, uint8_t*, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+static FnSeenUpd o_seenUpd;
+static void __fastcall H_SeenUpd(uint8_t* obj, uint8_t* q, uintptr_t a3, uintptr_t a4, uintptr_t a5, uintptr_t a6, uintptr_t a7, uintptr_t a8) {
+    if (g_iaOn && g_soWatch) {
+        __try {
+            if (*reinterpret_cast<uint64_t*>(obj) - reinterpret_cast<uint64_t>(g_base) == g_soWatch) {
+                const int side = (*reinterpret_cast<uint32_t*>(q + 0xd2c) & 0x8000) ? 1 : 0;
+                InterlockedIncrement(&g_su.n[side]);
+                g_su.obj = LONG64(obj); g_wkObj = LONG64(obj); g_su.f28 = *reinterpret_cast<LONG*>(obj + 0x28); g_su.f2c = *reinterpret_cast<LONG*>(obj + 0x2c);
+                g_su.fr[side] = *reinterpret_cast<LONG*>(q + 0x590);
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    o_seenUpd(obj, q, a3, a4, a5, a6, a7, a8);
+}
+static volatile LONG g_wkLogs[2] = {}, g_wkFound[2] = {}, g_wkWalks[2] = {};
+using FnVisWalk = void(__fastcall*)(uint8_t***, uint8_t**, uint32_t, uint32_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+static FnVisWalk o_visWalk;
+static void __fastcall H_VisWalk(uint8_t*** qpp, uint8_t** tree, uint32_t start, uint32_t end, uintptr_t allPlanes, uintptr_t col, uintptr_t occ, uintptr_t a8) {
+    const LONG64 want = g_wkObj;
+    if (g_iaOn && want) {
+        __try {
+            uint8_t* q = **qpp;
+            const uint32_t qm = *reinterpret_cast<uint32_t*>(q + 0xd2c);
+            const int side = (qm & 0x8000) ? 1 : 0;
+            InterlockedIncrement(&g_wkWalks[side]);
+            uint8_t* base = reinterpret_cast<uint8_t*>(uintptr_t(*tree) & ~uintptr_t(3));
+            for (uint32_t i = start; i < end; ++i) {
+                const uint32_t hi = i >> 4, lo = i & 15;
+                uint8_t* chunk = base + uintptr_t(hi) * 0x240;
+                const uint64_t op = *reinterpret_cast<uint64_t*>(chunk + 0x1c0 + lo * 8);
+                if (!op || LONG64(op - 8) != want) continue;
+                InterlockedIncrement(&g_wkFound[side]);
+                if (InterlockedIncrement(&g_wkLogs[side]) > 2) break;
+                const uint32_t fl = *reinterpret_cast<uint32_t*>(chunk + lo * 4);
+                const float* bb = reinterpret_cast<const float*>(chunk + 0x40 + lo * 24);
+                uint32_t ex = ((qm >> 4) & 1) << 8 | ((qm >> 5) & 1) << 11 | ((qm >> 6) & 1) << 12 | ((qm >> 7) & 1) << 13 | ((qm >> 8) & 1) << 16 | ((qm >> 9) & 1) << 9 | (qm & 15) << 17 | 0x40000000u;
+                uint32_t rq = ((qm >> 10) & 1) << 9 | ((qm >> 6) & 1) << 10;
+                const int np = *reinterpret_cast<int32_t*>(q + 0x80);
+                char pl[600]; int pn = 0; pl[0] = 0; int culled = -1;
+                for (int k = 0; k < np && k < 8; ++k) {
+                    const float* P = reinterpret_cast<const float*>(q + k * 16);
+                    const float px = P[0] < 0 ? bb[0] : bb[3], py = P[1] < 0 ? bb[1] : bb[4], pz = P[2] < 0 ? bb[2] : bb[5];
+                    const float d = P[0] * px + P[1] * py + P[2] * pz + P[3];
+                    if (!(d > 0) && culled < 0) culled = k;
+                    pn += snprintf(pl + pn, sizeof(pl) - pn, " p%d(%.3f %.3f %.3f %.1f)=%.1f", k, P[0], P[1], P[2], P[3], d);
+                }
+                Log("WALK %s view (query %p mask %x): node %u of %u..%u, flags %08x, excluded %s, required %s, no-cull bit10 %d, bounds %.1f %.1f %.1f .. %.1f %.1f %.1f, planes %d, all-planes flag %d, first plane culling %d, occluder %p (node bit14 %d)%s",
+                    side ? "side" : "main", q, qm, i, start, end, fl, (fl & ex) ? "YES" : "no", ((fl & rq) == rq) ? "met" : "NOT met", (fl >> 10) & 1,
+                    bb[0], bb[1], bb[2], bb[3], bb[4], bb[5], np, int(allPlanes & 0xff), culled, reinterpret_cast<void*>(occ), (fl >> 14) & 1, pl);
+                break;
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    o_visWalk(qpp, tree, start, end, allPlanes, col, occ, a8);
+}
+static DWORD WINAPI PeekThread(LPVOID n) {
+    InterlockedExchange(&g_iaOn, 1);  // H_PartSub records the queries
+    for (int i = 0; i < int(uintptr_t(n)); ++i) {
+        Sleep(14);
+        __try {
+            uint8_t* o = reinterpret_cast<uint8_t*>(g_wkObj);
+            uint8_t* q0 = g_lastQ[0]; uint8_t* q1 = g_lastQ[1];
+            if (!o) { Log("OBJPEEK no object (run iawatch + iaprobe with one view first)"); break; }
+            Log("OBJPEEK views %d obj %p vt exe+0x%llx +28 %08x +2c %d +20 %d +24 %d | query main %p frame %d mask %x | query side %p frame %d mask %x", g_rectsFor, o,
+                (unsigned long long)(*reinterpret_cast<uint64_t*>(o) - reinterpret_cast<uint64_t>(g_base)), *reinterpret_cast<uint32_t*>(o + 0x28), *reinterpret_cast<int32_t*>(o + 0x2c),
+                *reinterpret_cast<int32_t*>(o + 0x20), *reinterpret_cast<int32_t*>(o + 0x24),
+                q0, q0 ? *reinterpret_cast<int32_t*>(q0 + 0x590) : -1, q0 ? *reinterpret_cast<uint32_t*>(q0 + 0xd2c) : 0,
+                q1, q1 ? *reinterpret_cast<int32_t*>(q1 + 0x590) : -1, q1 ? *reinterpret_cast<uint32_t*>(q1 + 0xd2c) : 0);
+        } __except (EXCEPTION_EXECUTE_HANDLER) { Log("OBJPEEK read faulted"); }
+    }
+    InterlockedExchange(&g_iaOn, 0);
+    return 0;
+}
+static DWORD WINAPI IaThread(LPVOID ms) {
+    g_wkLogs[0] = g_wkLogs[1] = g_wkFound[0] = g_wkFound[1] = g_wkWalks[0] = g_wkWalks[1] = 0;
+    memset((void*)&g_su, 0, sizeof(g_su));
+    memset((void*)g_soSlots, 0, sizeof(g_soSlots));
+    memset((void*)g_iaSlots, 0, sizeof(g_iaSlots)); memset((void*)g_iaStk, 0, sizeof(g_iaStk));
+    InterlockedExchange(&g_iaOn, 1);
+    Sleep(DWORD(uintptr_t(ms)));
+    InterlockedExchange(&g_iaOn, 0);
+    Sleep(50);
+    auto rel = [](LONG64 a) -> unsigned long long { const uint64_t b = reinterpret_cast<uint64_t>(g_base); return (uint64_t(a) >= b && uint64_t(a) < b + 0x10000000) ? uint64_t(a) - b : uint64_t(a); };
+    Log("ITEMADD %d ms, views %d: call sites (return address: items, of them flags 0x20b2)", int(uintptr_t(ms)), g_rectsFor);
+    for (auto& sl : g_iaSlots) if (sl.key) Log("ITEMADD site exe+0x%llx: %ld, 20b2 %ld", rel(sl.key), sl.n, sl.n20b2);
+    for (auto& sl : g_soSlots) if (sl.vt && (sl.calls[0] || sl.calls[1] || (g_soWatch && uint64_t(sl.vt) - reinterpret_cast<uint64_t>(g_base) == g_soWatch)))
+        Log("ITEMADD 20b2 object class vt exe+0x%llx (%s): visits main %ld side %ld, visits that added main %ld side %ld, items main %ld side %ld, last obj %p flags28 %08x, query mask main %x side %x, pass mask main %x side %x",
+            rel(sl.vt), SaRttiName(SaObjRtti(reinterpret_cast<const uint8_t*>(sl.obj))), sl.all[0], sl.all[1], sl.calls[0], sl.calls[1], sl.adds[0], sl.adds[1], reinterpret_cast<void*>(sl.obj), unsigned(sl.f28), unsigned(sl.mask[0]), unsigned(sl.mask[1]), unsigned(sl.pm[0]), unsigned(sl.pm[1]));
+    Log("ITEMADD walks main %ld side %ld, watched object found in them main %ld side %ld (object %p)", g_wkWalks[0], g_wkWalks[1], g_wkFound[0], g_wkFound[1], reinterpret_cast<void*>(g_wkObj));
+    if (g_soWatch) Log("ITEMADD seen-update of class exe+0x%llx: main %ld side %ld, obj %p flags28 %08x +2c %d, query frame main %d side %d",
+        (unsigned long long)g_soWatch, g_su.n[0], g_su.n[1], reinterpret_cast<void*>(g_su.obj), unsigned(g_su.f28), int(g_su.f2c), int(g_su.fr[0]), int(g_su.fr[1]));
+    for (auto& e : g_iaStk) if (e[0]) Log("ITEMADD 20b2 stack x%lld: %llx %llx %llx %llx %llx %llx", e[0], rel(e[1]), rel(e[2]), rel(e[3]), rel(e[4]), rel(e[5]), rel(e[6]));
+    return 0;
+}
+
+// Build 273: [Fix] EffectViewTables (SCAN_HOLO_ANSWER.md). Bit 1 = F1 (lookup includes the view, live), bit 2 = F2 (tables get two
+// entries; only effects set up after the change, so it is applied at start-up before any save loads). 3 = both, 0 = the game's.
+// Build 275: bit 4 = shared entry. Proven live on builds 273/274 (RE_NOTES 2026-12-21): the main view draws only the table's first
+// entry; the side view draws whichever entry carries its bit, and only the first entry gets the effect's per-frame settings (the second
+// drew a weaker wave). So both views must use the first entry: the per-view update writes the view list's mask (3 with two views, 1 with
+// one) as the entry's tag instead of the view's own bit (je -> jmp, the game's own branch for tables without views), and F1 lets both
+// views find it. Two update sites: the effect table update (exe+0x365f7fd: scan wave, route line, holograms) and the line effect
+// update (exe+0x29a5d5b). 7 = all (default).
+static int g_effViews = 0;
+static void SetEffectViewTables(int mode) {
+    static const uint8_t f2o[9] = {0x41, 0x83, 0xE0, 0x03, 0xF3, 0x41, 0x0F, 0xB8, 0xE8}, f2n[9] = {0xBD, 0x02, 0x00, 0x00, 0x00, 0x0F, 0x1F, 0x40, 0x00};
+    static const uint8_t m1o[2] = {0x33, 0xC3}, m1n[2] = {0x23, 0xC3}, m2o = 0x74, m2n = 0x75;
+    uint8_t* c = g_sigs[S_EFFCOUNT].at; uint8_t* m = g_sigs[S_EFFMATCH].at;
+    const bool f1 = (mode & 1) != 0, f2 = (mode & 2) != 0;
+    const bool a = PatchCode(c, f2 ? f2o : f2n, f2 ? f2n : f2o, 9, "effect view table count");
+    const bool b = PatchCode(m, f1 ? m1o : m1n, f1 ? m1n : m1o, 2, "effect view lookup (and)") &&
+                   PatchCode(m ? m + 4 : nullptr, f1 ? &m2o : &m2n, f1 ? &m2n : &m2o, 1, "effect view lookup (jne)");
+    const bool f4 = (mode & 4) != 0, f8 = (mode & 8) != 0;
+    static const uint8_t uo = 0x74, un = 0xEB;
+    const bool u = PatchCode(g_sigs[S_EFFUPD].at, f4 ? &uo : &un, f4 ? &un : &uo, 1, "effect view update (list mask)") &&
+                   PatchCode(g_sigs[S_EFFUPD2].at, f8 ? &uo : &un, f8 ? &un : &uo, 1, "line effect view update (list mask)");
+    g_effViews = mode & 15;
+    Log("FIX effect view tables mode %d: table count %s (%s), lookup %s (%s), shared entry: effect tables %s, line effects %s (%s); scan wave, route line, holograms%s", g_effViews,
+        f2 ? "always 2" : "the game's (views at set-up)", a ? "ok" : "not written", f1 ? "entry includes the view" : "exact match (the game's)", b ? "ok" : "not written",
+        f4 ? "on" : "off", f8 ? "on" : "off", u ? "ok" : "not written",
+        f2 ? " (table count reaches only effects set up from now on: reload the save after a change)" : "");
+}
+
 // Rebuilt stereo lab commands (kept out of Command's chain: MSVC caps nested else-ifs).
 static bool RbCommand(const std::string& c, double v, const char* arg) {
+    if (c == "heldlayout") { g_heldLayout = std::clamp(int(v), 0, 2); XrSetUiLayoutProbe(g_heldLayout); Log("LAB held menu by UI layout %d (0 off, 1 on, 2 log only)", g_heldLayout); return true; }
+    if (c == "heldlayoutslow") { g_heldLayoutSlow = int(v); Log("LAB held menu UI layout slow rules (window on a dimmer, small window) %d", g_heldLayoutSlow); return true; }
+    if (c == "heldlayoutpct") { g_heldLayoutPct = std::clamp(int(v), 5, 100); Log("LAB held menu UI layout threshold %d %%", g_heldLayoutPct); return true; }
     if (c == "rebuild") { g_rbMode = int(v); g_rbThreadLogged = 0; Log("LAB rebuild %d (copies so far %llu, no state %llu, bad format %llu)", g_rbMode, (unsigned long long)c_rbCopies.load(), (unsigned long long)c_rbNoState.load(), (unsigned long long)c_rbBadFormat.load()); return true; }
     if (c == "rbdump") { g_rbDumpPath = arg; g_rbDumpLeft = 3; Log("LAB rebuild dump to %s", g_rbDumpPath.c_str()); return true; }
+    if (c == "findvt") { unsigned long long vt = 0, fo = 0; int w = 0, h = 30; sscanf(arg, "%llx %llx %d %d", &vt, &fo, &w, &h); FindVt(uintptr_t(vt), uintptr_t(fo), w, h); return true; }
+    if (c == "hwrw") { g_hwRw = int(v); Log("LAB hardware watch %s", g_hwRw == 3 ? "reads and writes" : "writes"); return true; }
+    if (c == "mainzero") {  // lab (build 264): the game's main view index setter gets 0 instead of views - 1 (lea ecx,[rdi-1] -> xor ecx,ecx; nop)
+        static const uint8_t orig[3] = {0x8D, 0x4F, 0xFF}, zero[3] = {0x31, 0xC9, 0x90};
+        uint8_t* at = g_sigs[S_MVI].at ? g_sigs[S_MVI].at - 3 : nullptr;
+        if (PatchCode(at, v ? orig : zero, v ? zero : orig, 3, "main view index 0")) Log("LAB main view index setter %s", v ? "gives 0" : "as the game has it");
+        return true;
+    }
+    if (c == "stereo") { SetStereoMode(int(v), "lab"); return true; }
+    if (c == "gpumark") { g_bcMode = int(v); Log("LAB breadcrumbs mode %d", g_bcMode); return true; }
+    if (c == "gpumarkreport") { BcReport(); return true; }
+    if (c == "iawatch") { unsigned long long w = 0; sscanf(arg, "%llx", &w); g_soWatch = w; Log("LAB iawatch class vt exe+0x%llx", w); return true; }
+    if (c == "objpeek") { CloseHandle(CreateThread(nullptr, 0, PeekThread, reinterpret_cast<LPVOID>(uintptr_t(v > 0 ? v : 20)), 0, nullptr)); return true; }
+    if (c == "iaobj") { unsigned long long w = 0; sscanf(arg, "%llx", &w); g_wkObj = LONG64(w); Log("LAB iaobj %llx", w); return true; }
+    if (c == "effviews") { SetEffectViewTables(int(v)); return true; }
+    if (c == "rootlog") { RootProbeInstall(); InterlockedExchange(&g_rootLog, LONG(v)); Log("LAB rootlog: the next %d eye-sized draws are logged with their root parameters", int(v)); return true; }
+    if (c == "btfix") { g_btFix = int(v); RootProbeInstall(); Log("LAB BT both eyes %d (view parameter %d)", int(g_btFix), int(g_btParam)); return true; }
+    if (c == "btmode") { g_btMode = int(v); Log("LAB BT replay mode %d", int(g_btMode)); return true; }
+    if (c == "rectfix") { g_rectFix = int(v); Log("LAB rectfix %d (set the eye halves again when the game puts back two rectangles of its own; fixed so far %ld)", g_rectFix, c_rectFixed); return true; }
+    if (c == "pivotpitch") { g_pivotPitch = std::clamp(int(v), 0, 2); Log("LAB pivotpitch %d (now %s, times on %ld)", g_pivotPitch, g_pivotOn ? "on" : "off", c_pivotOn); return true; }
+    if (c == "mirrormono") { g_mirrorMono = int(v); Log("LAB mirrormono %d (0 off, 1 flat, 2 3D view 0 follows the eye, 3 3D view 0 left; active %ld, scenes %ld, eyes drawn %ld %ld)", g_mirrorMono, g_mirrorActive, c_mirrorScenes, c_mirEye[0], c_mirEye[1]); return true; }
+    if (c == "vpdump") { InterlockedExchange(&g_vpDump, 1); return true; }
+    if (c == "mode0fix") { g_mode0Fix = int(v); g_mode0Seen = 0; Log("LAB mode0fix %d (view 0 mode forced to 0 while two views run; fixed so far %ld)", g_mode0Fix, c_mode0Fixed); return true; }
+    if (c == "tagsites") { SetTagSites(int(v)); return true; }
+    if (c == "chiral") { SetChiralBoth(v != 0); return true; }
+    if (c == "mainonly") { SetMainOnlyGates(int(v)); return true; }
+    if (c == "btparam") { g_btParam = int(v); g_btV0 = 0; RootProbeInstall(); Log("LAB BT view parameter %d", int(g_btParam)); return true; }
+    if (c == "iaprobe") { CloseHandle(CreateThread(nullptr, 0, IaThread, reinterpret_cast<LPVOID>(uintptr_t(v > 0 ? v : 500)), 0, nullptr)); return true; }
+    if (c == "fsprobe") { InterlockedExchange(&g_fsLog, LONG(v)); Log("LAB fsprobe: the next %d ForwardSorter calls are logged (calls so far %ld)", int(v), c_fsCalls); return true; }
+    if (c == "removedevice") {  // lab (build 266): removes the game's device on purpose, to test the GPU crash record (the game stops)
+        ID3D12Device5* d5 = nullptr;
+        if (g_gameDev && SUCCEEDED(g_gameDev->QueryInterface(__uuidof(ID3D12Device5), reinterpret_cast<void**>(&d5))) && d5) { Log("LAB removedevice: removing the game's device"); d5->RemoveDevice(); d5->Release(); }
+        else Log("LAB removedevice: no device");
+        return true;
+    }
+    if (c == "psolog") { InterlockedExchange(&g_psoLogLeft, LONG(v)); Log("LAB psolog: the next %d pipeline creations are logged (made so far %ld stream, failed %ld)", int(v), c_psoStream, c_psoFail); return true; }
+    if (c == "psofailall") { InterlockedExchange(&g_psoFailAll, 1); InterlockedExchange(&g_psoFailForce, LONG(v)); Log("LAB psofailall: the next %d pipelines with a rewritten root signature are refused and rescued only by draw nothing (pairs %zu)", int(v), g_rootPairs.size()); return true; }
+    if (c == "psofail") { InterlockedExchange(&g_psoFailAll, 0); InterlockedExchange(&g_psoFailForce, LONG(v)); Log("LAB psofail: the next %d pipelines with a rewritten root signature are refused on purpose (pairs %zu)", int(v), g_rootPairs.size()); return true; }
+    if (c == "psorescue") { g_psoRescue = int(v); Log("LAB pipeline rescue %d (failed so far %ld, rescued %ld)", g_psoRescue, c_psoFail, c_psoRescued); return true; }
     if (c == "alteye") { g_altEye = int(v); Log("LAB alternate eye %d (frames drawn so far: left %ld, right %ld)", g_altEye, c_altEye[0], c_altEye[1]); return true; }
+    if (c == "dlssodd") { g_dlssOddWidth = int(v); g_eyeDlssFailed = false; Log("LAB DLSS per eye with an odd render width %d", g_dlssOddWidth); return true; }
     if (c == "dlsseye") { g_dlssPerEye = int(v); if (v) g_eyeDlssFailed = false; Log("LAB DLSS per eye %d", g_dlssPerEye); return true; }
     if (c == "rbtest") {  // 0 off; step 4: 1 score the rebuilt eye against the real one, 2 also show it (holes magenta); step 5: 3 score, 4 show
         g_rbTest = int(v);
@@ -6293,7 +7735,8 @@ static void Command(const std::string& line) {
         else Log("LAB introskip: no logo sequence running (mode %d, tick hook %s)", g_introMode, o_introTick ? "in" : "out");
         return;
     }
-    if (c == "lsfix") { g_lsFix = int(v); Log("LAB light sampling per eye %d (calls %ld, set %ld)", g_lsFix, c_lsCalls, c_lsSet); Log("command: %s", line.c_str()); return; }
+    if (c == "lsoneeye") { g_lsOneEye = int(v) ? 1 : 0; Log("LAB particle lighting from one eye %d (skipped %ld)", int(g_lsOneEye), InterlockedExchange(&c_lsSkipped, 0)); Log("command: %s", line.c_str()); return; }
+    if (c == "lsfix") { g_lsFix = int(v); g_lsLog2 = 0; Log("LAB light sampling per eye %d (calls %ld, set %ld, skipped %ld)", g_lsFix, c_lsCalls, c_lsSet, InterlockedExchange(&c_lsSkipped, 0)); Log("command: %s", line.c_str()); return; }
     if (c == "heldrectsui") { g_heldRectsUi = int(v); Log("LAB held UI pass with one rectangle %d (menu renders %ld, swapped %ld)", g_heldRectsUi, c_menuRender, c_menuSwapped); Log("command: %s", line.c_str()); return; }
     if (c == "heldmono") { /* own block: the else-if chain below is at the MSVC nesting limit (C1061) */ g_heldOneViewMono = int(v); Log("LAB held one-view picture to both eyes %d (last drawn views %d)", g_heldOneViewMono, g_lastDrawnViews.load()); Log("command: %s", line.c_str()); return; }
     if (c == "seqsmooth") { /* own block (C1061 chain limit) */ SeqSmoothSet(int(v)); return; }
@@ -6366,7 +7809,7 @@ static void Command(const std::string& line) {
         if (sscanf(arg, "%llx %u", &off, &val) == 2 && off < 0x9000000) {
             uint8_t* at = g_base + off;
             DWORD old;
-            if (VirtualProtect(at, 1, PAGE_READWRITE, &old)) { Log("POKE exe+0x%llx: %u -> %u", off, *at, val); *at = uint8_t(val); VirtualProtect(at, 1, old, &old); }
+            if (VirtualProtect(at, 1, PAGE_EXECUTE_READWRITE, &old)) { Log("POKE exe+0x%llx: %u -> %u", off, *at, val); *at = uint8_t(val); VirtualProtect(at, 1, old, &old); }
         }
     }
     else if (c == "skipcall") {  // lab: skipcall <exe offset hex> <1 = NOP the 5 byte call there, 0 = put it back> (HOOK_MAP 15.5 probe 3)
@@ -6514,7 +7957,7 @@ static void StatLines(double dt) {
     {
         static uint32_t lx = 0, lw = 0, lb = 0, lh = 0;
         const uint32_t x = c_xinput.load(), w = c_wgi.load(), b = c_wgiBlanked.load(), hd = c_rawHid.load();
-        if (true) Log("PAD game reads in this period: XInput %u, Windows.Gaming.Input %u (blanked %u), raw HID packets %u, HID file reads %u, Steam Input digital %u analog %u (blanked %u), key messages blocked %u (pad keys %u, last vk %#x), key states blocked %u, D-pad/LB/RB held in blanked reads: XInput %u WGI %u, menu %s, WGI hook %s", x - lx, w - lw, b - lb, hd - lh, c_hidReads.exchange(0), c_siDigital.exchange(0), c_siAnalog.exchange(0), c_siBlanked.exchange(0), c_msgBlocked.exchange(0), c_msgGamepadVk.exchange(0), g_lastBlockedVk.load(), c_keyStateBlocked.exchange(0), c_xinputBtnSeen.exchange(0), c_wgiBtnSeen.exchange(0), g_menuOpen.load() ? "open" : "closed", g_wgiHooked ? "on" : "off");
+        if (true) Log("PAD game reads in this period: XInput %u, Windows.Gaming.Input %u (blanked %u), raw HID packets %u, raw buffer calls %u (HID %u, other %u), HID file reads %u, Steam Input digital %u analog %u (blanked %u), key messages blocked %u (pad keys %u, last vk %#x), key states blocked %u, D-pad/LB/RB held in blanked reads: XInput %u WGI %u, menu %s, WGI hook %s", x - lx, w - lw, b - lb, hd - lh, c_rawBufCalls.exchange(0), c_rawBufHid.exchange(0), c_rawBufOther.exchange(0), c_hidReads.exchange(0), c_siDigital.exchange(0), c_siAnalog.exchange(0), c_siBlanked.exchange(0), c_msgBlocked.exchange(0), c_msgGamepadVk.exchange(0), g_lastBlockedVk.load(), c_keyStateBlocked.exchange(0), c_xinputBtnSeen.exchange(0), c_wgiBtnSeen.exchange(0), g_menuOpen.load() ? "open" : "closed", g_wgiHooked ? "on" : "off");
         lx = x; lw = w; lb = b; lh = hd;
     }
     if (g_rbMode) {
@@ -6559,8 +8002,17 @@ static void StatLines(double dt) {
             c_sampCalls.exchange(0), c_rootSigs.exchange(0), c_rootSigChanged.load(), (unsigned long long)(g_lastBudget.load() >> 20), c_budgetCalls.exchange(0), sw, sh, ow, oh,
             c_clampBias.load(), c_clampMinLod.load());
     }
-    Log("MISTFIX mode %d: half depth mesh passes %ld, rectangles set %ld", g_halfDepthRect, InterlockedExchange(&c_hdmCalls, 0), InterlockedExchange(&c_hdmSet, 0));
-    if (c_lsCalls) Log("LSFIX mode %d: light sampling contexts %ld, rectangles set %ld", g_lsFix, InterlockedExchange(&c_lsCalls, 0), InterlockedExchange(&c_lsSet, 0));
+    Log("LIGHTEYE mode %ld: whole-target light draws moved to the left eye %ld, right eye %ld, left to the game (one view or sink mirror) %ld",
+        g_wholeVp, InterlockedExchange(&c_wholeFixed[0], 0), InterlockedExchange(&c_wholeFixed[1], 0), InterlockedExchange(&c_wholeLeft, 0));
+    Log("MISTFIX mode %d: half depth mesh passes %ld, rectangles set %ld, whole-width views left alone %ld", g_halfDepthRect, InterlockedExchange(&c_hdmCalls, 0), InterlockedExchange(&c_hdmSet, 0), InterlockedExchange(&c_hdmWhole, 0));
+    MeshProbeReport();
+    {   // build 280: BT fix hooks go in once the command list vtable is known ([Fix] BtViewParam set)
+        static int btIni = -2;
+        if (btIni == -2) { btIni = IniInt(L"Fix", L"BtViewParam", -1); g_btFix = IniInt(L"Fix", L"BtBothEyes", 1); if (btIni >= 0) g_btParam = btIni; }
+        if (btIni >= 0 && !g_rootOn && g_clVt) RootProbeInstall();
+        BtReport();
+    }
+    if (c_lsCalls) Log("LSFIX mode %d, one eye %d: light sampling contexts %ld, rectangles set %ld, right view jobs skipped %ld", g_lsFix, int(g_lsOneEye), InterlockedExchange(&c_lsCalls, 0), InterlockedExchange(&c_lsSet, 0), InterlockedExchange(&c_lsSkipped, 0));
     Log("CSSMOOTH %s active %d, holds %d of 72, smoothed frames %ld, cuts %ld, phase fixes up %ld down %ld", g_csSmooth ? "on" : "off", g_csActive ? 1 : 0, g_csHolds, InterlockedExchange(&c_csSmoothFrames, 0), InterlockedExchange(&c_csSnaps, 0), InterlockedExchange(&c_csFixUp, 0), InterlockedExchange(&c_csFixDown, 0));
     Log("VOLCLEAR mode %d: volume light passes %u, amount clears %u, skipped %u", g_volClear, c_volPasses.exchange(0), c_volClears.exchange(0), c_volSkipped.exchange(0));
     lp = p; ld = c_draw; ldi = c_drawIdx; ldp = c_dispatch; lei = c_execInd; lfin = c_final; lsf = c_submitFail; lfe = c_fifoEmpty;
@@ -6584,7 +8036,22 @@ static void StatLines(double dt) {
             s_lastGame = game;
             s_lastReal = now;
         }
+        if (g_bcMode) Log("GPUMARK breadcrumbs written in this period %llu (newest number %u, buffer %s)", (unsigned long long)c_bcMarks.exchange(0), g_bcId.load(), g_bcState == 2 ? "ready" : "not made");
+        if (g_upCap[0]) Log("UPLOAD upload pool highest use: kind 0 %.1f of %.1f MB, kind 1 %.1f of %.1f MB, kind 2 %.1f of %.1f MB (%d views)",
+            g_upPeak[0].exchange(0) / 1048576.0, g_upCap[0] / 1048576.0, g_upPeak[1].exchange(0) / 1048576.0, g_upCap[1] / 1048576.0,
+            g_upPeak[2].exchange(0) / 1048576.0, g_upCap[2] / 1048576.0, g_rectsFor);
         if (g_scratchCap) Log("SCRATCH frame block highest use %.1f MB of %.1f MB (%d views)", g_scratchPeak.exchange(0) / 1048576.0, g_scratchCap / 1048576.0, g_rectsFor);
+        if (g_heldLayout && g_layoutReadsSeen) {
+            Log("UILAYOUT highest differ share %u %% (content %u points), most differing %u of %u, last %u of %u, whole-target menu %d", g_layoutPeakPct, g_layoutPeakC,
+                g_layoutPeakD, g_layoutPeakDC, g_layoutD, g_layoutC, g_layoutWhole ? 1 : 0);
+            g_layoutPeakPct = g_layoutPeakC = g_layoutPeakD = g_layoutPeakDC = 0;
+        }
+        {  // build 264: pipelines made in this period (only when some were made, failed or rescued)
+            static LONG lg = 0, ls = 0, lf = 0, lr = 0;
+            const LONG g = c_psoGfx, st = c_psoStream, f = c_psoFail, r = c_psoRescued;
+            if (g != lg || st != ls || f != lf || r != lr) Log("PSO pipelines made in this period: %ld graphics, %ld stream (total %ld, %ld) | failed %ld, rescued %ld (total %ld, %ld)", g - lg, st - ls, g, st, f - lf, r - lr, f, r);
+            lg = g; ls = st; lf = f; lr = r;
+        }
         uint8_t* dev = g_pDevice ? *g_pDevice : nullptr;
         uint8_t* app = g_pApp ? *g_pApp : nullptr;
         if (dev) Log("PACE cutscene 60 flag %d (ignored: the game's limiter is %s), game frame limit %d, VSync wanted %d, active %d, game active flag %d, main view %d, view modes %d %d, "
@@ -6803,7 +8270,123 @@ static void StartVr() {
     Log("VR started: runtime '%s', headset '%s', eyes %dx%d, flat panels on the %s layer", XrRuntimeName(), XrSystemName(), w, h, XrPictureSteady() ? "projection" : "quad");
 }
 
+// GPU crash record (build 266, Steve's RigA DEVICE_HUNG on build 265, 2026-12-20 19:24): D3D12 DRED auto breadcrumbs and page
+// fault data, switched on before the game makes its device ([Fix] GpuCrashLog, default 1). When the game stops on a failed D3D12
+// call (d3d_fatal), the removed reason, the unfinished command lists with the operations around the last one the GPU finished,
+// and the page fault address are written to the log. Also logs the GPUs at start.
+static int g_gpuCrashLog = 1;
+static void EnableDred() {
+    g_gpuCrashLog = IniInt(L"Fix", L"GpuCrashLog", 0);  // default 0: DRED on makes the game quit at start (RigB, build 266)
+    if (!g_gpuCrashLog) { Log("GPUCRASH record off ([Fix] GpuCrashLog 0)"); return; }
+    HMODULE d = LoadLibraryW(L"d3d12.dll");
+    auto get = d ? reinterpret_cast<PFN_D3D12_GET_DEBUG_INTERFACE>(GetProcAddress(d, "D3D12GetDebugInterface")) : nullptr;
+    ID3D12DeviceRemovedExtendedDataSettings1* s1 = nullptr;
+    ID3D12DeviceRemovedExtendedDataSettings* s0 = nullptr;
+    if (get && SUCCEEDED(get(__uuidof(ID3D12DeviceRemovedExtendedDataSettings1), reinterpret_cast<void**>(&s1))) && s1) {
+        // 1 = breadcrumbs + page faults, 2 = + breadcrumb contexts, 3 = page faults only, 4 = breadcrumbs only
+        const bool bc = g_gpuCrashLog != 3, pf = g_gpuCrashLog != 4, ctx = g_gpuCrashLog == 2;
+        if (bc) s1->SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        if (pf) s1->SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        if (ctx) s1->SetBreadcrumbContextEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        s1->Release();
+        Log("GPUCRASH record mode %d: DRED breadcrumbs %d, page faults %d, breadcrumb contexts %d", g_gpuCrashLog, bc, pf, ctx);
+    } else if (get && SUCCEEDED(get(__uuidof(ID3D12DeviceRemovedExtendedDataSettings), reinterpret_cast<void**>(&s0))) && s0) {
+        s0->SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        s0->SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        s0->Release();
+        Log("GPUCRASH record on: DRED breadcrumbs and page faults");
+    } else Log("GPUCRASH record: DRED settings not available, off");
+}
+static void LogAdapters() {
+    IDXGIFactory1* f = nullptr;
+    HMODULE dx = LoadLibraryW(L"dxgi.dll");
+    using FnCf = HRESULT(WINAPI*)(REFIID, void**);
+    auto cf = dx ? reinterpret_cast<FnCf>(GetProcAddress(dx, "CreateDXGIFactory1")) : nullptr;
+    if (!cf || FAILED(cf(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&f))) || !f) return;
+    IDXGIAdapter1* a = nullptr;
+    for (UINT i = 0; f->EnumAdapters1(i, &a) != DXGI_ERROR_NOT_FOUND; ++i) {
+        DXGI_ADAPTER_DESC1 d{};
+        a->GetDesc1(&d);
+        char name[128]; WideCharToMultiByte(CP_UTF8, 0, d.Description, -1, name, sizeof(name), nullptr, nullptr);
+        Log("GPU adapter %u: %s, LUID %08lx%08lx, video memory %llu MB, flags %u", i, name, d.AdapterLuid.HighPart, d.AdapterLuid.LowPart, (unsigned long long)(d.DedicatedVideoMemory >> 20), d.Flags);
+        a->Release();
+    }
+    f->Release();
+}
+static const char* DredOp(int op) {
+    static const char* n[] = {"SetMarker", "BeginEvent", "EndEvent", "DrawInstanced", "DrawIndexedInstanced", "ExecuteIndirect", "Dispatch",
+        "CopyBufferRegion", "CopyTextureRegion", "CopyResource", "CopyTiles", "ResolveSubresource", "ClearRenderTargetView", "ClearUnorderedAccessView",
+        "ClearDepthStencilView", "ResourceBarrier", "ExecuteBundle", "Present", "ResolveQueryData", "BeginSubmission", "EndSubmission", "DecodeFrame",
+        "ProcessFrames", "AtomicCopyBufferUint", "AtomicCopyBufferUint64", "ResolveSubresourceRegion", "WriteBufferImmediate", "DecodeFrame1",
+        "SetProtectedResourceSession", "DecodeFrame2", "ProcessFrames1", "BuildRaytracingAccelerationStructure", "EmitRaytracingAccelerationStructurePostbuildInfo",
+        "CopyRaytracingAccelerationStructure", "DispatchRays", "InitializeMetaCommand", "ExecuteMetaCommand", "EstimateMotion", "ResolveMotionVectorHeap",
+        "SetPipelineState1", "InitializeExtensionCommand", "ExecuteExtensionCommand", "DispatchMesh", "EncodeFrame", "ResolveEncoderOutputMetadata"};
+    return op >= 0 && op < int(sizeof(n) / sizeof(n[0])) ? n[op] : "?";
+}
+static void LogGpuCrash(uint32_t hrIn) {
+    ID3D12Device* dev = g_gameDev;
+    Log("GPUCRASH the game stopped on D3D12 error 0x%08x (device %p)", hrIn, dev);
+    if (!dev) return;
+    Log("GPUCRASH device removed reason 0x%08lx", (unsigned long)dev->GetDeviceRemovedReason());
+    ID3D12DeviceRemovedExtendedData1* dred = nullptr;
+    if (FAILED(dev->QueryInterface(__uuidof(ID3D12DeviceRemovedExtendedData1), reinterpret_cast<void**>(&dred))) || !dred) { Log("GPUCRASH no DRED data on this device"); return; }
+    D3D12_DRED_AUTO_BREADCRUMBS_OUTPUT1 bc{};
+    if (SUCCEEDED(dred->GetAutoBreadcrumbsOutput1(&bc))) {
+        int lists = 0, done = 0, logged = 0;
+        for (const D3D12_AUTO_BREADCRUMB_NODE1* n = bc.pHeadAutoBreadcrumbNode; n && lists < 4096; n = n->pNext, ++lists) {
+            const UINT last = n->pLastBreadcrumbValue ? *n->pLastBreadcrumbValue : 0;
+            if (last >= n->BreadcrumbCount) { ++done; continue; }
+            if (logged >= 12) continue;
+            ++logged;
+            char ln[96] = "", qn[96] = "";
+            if (n->pCommandListDebugNameW) WideCharToMultiByte(CP_UTF8, 0, n->pCommandListDebugNameW, -1, ln, sizeof(ln), nullptr, nullptr);
+            else if (n->pCommandListDebugNameA) strncpy_s(ln, n->pCommandListDebugNameA, _TRUNCATE);
+            if (n->pCommandQueueDebugNameW) WideCharToMultiByte(CP_UTF8, 0, n->pCommandQueueDebugNameW, -1, qn, sizeof(qn), nullptr, nullptr);
+            else if (n->pCommandQueueDebugNameA) strncpy_s(qn, n->pCommandQueueDebugNameA, _TRUNCATE);
+            Log("GPUCRASH unfinished list %p '%s' on queue %p '%s': finished %u of %u operations", n->pCommandList, ln, n->pCommandQueue, qn, last, n->BreadcrumbCount);
+            std::string ops;
+            const UINT a = last > 12 ? last - 12 : 0, b = std::min<UINT>(n->BreadcrumbCount, last + 6);
+            for (UINT k = a; k < b; ++k) { char t[80]; sprintf_s(t, "%s%u:%s", k == last ? " >>" : " ", k, DredOp(int(n->pCommandHistory[k]))); ops += t; }
+            Log("GPUCRASH   operations%s", ops.c_str());
+            for (UINT c = 0; c < n->BreadcrumbContextsCount && c < 400; ++c) {
+                const D3D12_DRED_BREADCRUMB_CONTEXT& x = n->pBreadcrumbContexts[c];
+                if (x.BreadcrumbIndex + 12 < last || x.BreadcrumbIndex > last + 6 || !x.pContextString) continue;
+                char t[200]; WideCharToMultiByte(CP_UTF8, 0, x.pContextString, -1, t, sizeof(t), nullptr, nullptr);
+                Log("GPUCRASH   marker at %u: %s", x.BreadcrumbIndex, t);
+            }
+        }
+        Log("GPUCRASH command lists recorded %d, finished %d, unfinished %d (first 12 logged)", lists, done, lists - done);
+    } else Log("GPUCRASH breadcrumbs not available");
+    D3D12_DRED_PAGE_FAULT_OUTPUT1 pf{};
+    if (SUCCEEDED(dred->GetPageFaultAllocationOutput1(&pf))) {
+        Log("GPUCRASH page fault address 0x%llx%s", (unsigned long long)pf.PageFaultVA, pf.PageFaultVA ? "" : " (none: not a page fault)");
+        int k = 0;
+        for (const D3D12_DRED_ALLOCATION_NODE1* a = pf.pHeadExistingAllocationNode; a && k < 8; a = a->pNext, ++k) {
+            char t[96] = ""; if (a->ObjectNameW) WideCharToMultiByte(CP_UTF8, 0, a->ObjectNameW, -1, t, sizeof(t), nullptr, nullptr);
+            Log("GPUCRASH   existing allocation at the address: type %d '%s'", int(a->AllocationType), t);
+        }
+        k = 0;
+        for (const D3D12_DRED_ALLOCATION_NODE1* a = pf.pHeadRecentFreedAllocationNode; a && k < 8; a = a->pNext, ++k) {
+            char t[96] = ""; if (a->ObjectNameW) WideCharToMultiByte(CP_UTF8, 0, a->ObjectNameW, -1, t, sizeof(t), nullptr, nullptr);
+            Log("GPUCRASH   recently freed allocation at the address: type %d '%s'", int(a->AllocationType), t);
+        }
+    }
+    dred->Release();
+}
+using FnD3dFatal = void(__fastcall*)(uint32_t);
+static FnD3dFatal o_d3dFatal;
+static volatile LONG g_gpuCrashLogged = 0;
+static void __fastcall H_D3dFatal(uint32_t hr) {
+    if (InterlockedExchange(&g_gpuCrashLogged, 1) == 0) {
+        __try { LogGpuCrash(hr); } __except (EXCEPTION_EXECUTE_HANDLER) { Log("GPUCRASH reading the record faulted"); }
+        __try { BcReport(); } __except (EXCEPTION_EXECUTE_HANDLER) { Log("GPUMARK reading the breadcrumbs faulted"); }
+    }
+    o_d3dFatal(hr);
+}
+
 static DWORD WINAPI StartThread(void*) {
+    EnableDred();
+    LogAdapters();
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(g_base);
     auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(g_base + dos->e_lfanew);
     IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
@@ -6854,6 +8437,16 @@ static DWORD WINAPI StartThread(void*) {
     Hook(S_FINAL, H_Final, &o_final);
     Hook(S_SCRATCH, H_ScratchFatal, &o_scratchFatal);
     Hook(S_SCRATCHRESET, H_ScratchReset, &o_scratchReset);
+    Hook(S_D3DFATAL, H_D3dFatal, &o_d3dFatal);
+    BcInstall();
+    SetEffectViewTables(std::clamp(IniInt(L"Fix", L"EffectViewTables", 7), 0, 15));  // before any save loads (F2)
+    if (IniInt(L"Lab", L"ScanProbes", 0)) {  // build 269 probes, lab only (the parts-submit hook was under three crashes, see RE_NOTES)
+        Hook(S_FWDSORT, H_FwdSort, &o_fwdSort);
+        Hook(S_ITEMADD, H_ItemAdd, &o_itemAdd);
+        Hook(S_PARTSUB, H_PartSub, &o_partSub);
+    }
+    // S_VISWALK is not hooked: build 269 with it (even passing through) crashed in exe+0x1c9ad70 three times; cause not found
+    // Hook(S_SEENUPD, H_SeenUpd, &o_seenUpd);  // not installed: build 269 crashed in exe+0x1c9ad70 under it at the first load (cause not found)
     Hook(S_MENURENDER, H_MenuRender, &o_menuRender);  // lab probe only (heldrectsui), passes through otherwise
     g_introMode = std::clamp(IniInt(L"VR", L"SkipIntroLogos", 1), 0, 2);
     Log("INTRO start-up logos mode %d (%s)", g_introMode, g_introMode == 2 ? "skip all" : g_introMode == 1 ? "shown, A skips one" : "as the game does");
@@ -6896,6 +8489,11 @@ static DWORD WINAPI StartThread(void*) {
     if (IniInt(L"Fix", L"LightHistoryBothEyes", 1)) SetLightHistoryBoth(true);
     if (IniInt(L"Fix", L"FaceBothEyes", 0)) SetFaceFix(true);
     if (IniInt(L"Fix", L"ForwardCopyBothEyes", 1)) SetForwardCopyBoth(true);
+    if (int mo = IniInt(L"Lab", L"MainOnlyGates", 0)) SetMainOnlyGates(mo);
+    if (IniInt(L"Fix", L"ChiralBothViews", 1)) SetChiralBoth(true);  // BTs in both eyes (build 284, proven on RigB with Steve's BT save)
+    g_pivotPitch = std::clamp(IniInt(L"Fix", L"PivotPitch", 2), 0, 2);  // build 290, GitHub issue 1
+    g_mirrorMono = IniInt(L"Fix", L"MirrorMono", 2);  // 286: 1 = sink mirror flat in both eyes; 289: 2 = MirrorStereo default (3D, reflection per eye; proven on RigB with Steve's save)
+    if (int ts = IniInt(L"Lab", L"TagSites", 0)) SetTagSites(ts);
     const bool probes = IniInt(L"Lab", L"Probes", 0) != 0;  // lab hooks (viewport, scissor, batch, shaft stubs): off in normal play
     if (probes || IniInt(L"Fix", L"LightShaftsOff", 1) == 0) { InstallShaftStub(); InstallShaft2(); }
     if (g_dumpShaders) Hook(S_FULLRECT, H_FullRect, &o_fullRect);
@@ -6907,6 +8505,7 @@ static DWORD WINAPI StartThread(void*) {
     SetCloudFullRes(IniInt(L"Fix", L"CloudFullRes", 0) != 0);
     g_dlssMvFix = IniInt(L"Fix", L"DlssMotionFix", 1);
     g_dlssPerEye = g_iniDlssPerEye = IniInt(L"Fix", L"DlssPerEye", 0);
+    g_dlssOddWidth = IniInt(L"Fix", L"DlssOddWidth", 1);  // 289: [Fix] default on (per-eye DLSS with an odd render width, Steve's Pimax; proven on RigB at 1101 px)
     g_stereoMode = IniInt(L"VR", L"StereoMode", 0) ? 1 : 0;
     g_showTestTab = IniInt(L"VR", L"ShowTestTab", 0) ? 1 : 0;  // build 245: FIXES and TEST tabs for headset testing only
     if (g_menuTab >= TabCount()) g_menuTab = 0;
@@ -6939,6 +8538,7 @@ static DWORD WINAPI StartThread(void*) {
     g_halfDepthRect = IniInt(L"Fix", L"MistPerEye", 1);  // on by default from build 111 (Steve's waterfall, 2026-12-01)
     InstallHalfDepthRect();
     InstallLightSamplingFix();
+    InstallMeshProbe();
     if (uint8_t* at = g_sigs[S_FORCESUBJ].at) g_camIface = reinterpret_cast<uint8_t**>(Rip(at, 3, 7));
     if (uint8_t* at = g_sigs[S_GAMESTATE2].at) g_gameState = reinterpret_cast<uint8_t**>(Rip(at, 3, 7));
     Hook(S_SUBJCHECK, H_SubjCheck, &o_subjCheck);
@@ -7076,6 +8676,32 @@ static void RaiseFrameScratch() {
     Log("SCRATCH frame scratch block %u MB -> %d MB (constant at exe+0x%llx)", old >> 20, mb, (unsigned long long)(reinterpret_cast<uint8_t*>(size) - g_base));
 }
 
+// Build 265 (Steve's RigA crash, 2026-12-20, build 253): the device's per-frame upload pool kind 0 is 124 MB (0x7c00000), set as an
+// immediate in the device constructor (exe+0x199a6bf, mov [rdi+0x5c]) and again in device_init (exe+0x19a5468, a stack copy that is
+// then written over device +0x48..+0x67). With two views at a heavy spot it filled up and the game stopped itself. Both immediates
+// are raised here, in memory, before the device exists. [VR] UploadPoolMB (default 256, 124 = the game's size).
+static void RaiseUploadPool() {
+    int mb = std::clamp(IniInt(L"VR", L"UploadPoolMB", 256), 124, 1024);
+    const int test = IniInt(L"Lab", L"UploadPoolTestMB", 0);   // lab only: a smaller pool to force the overflow on purpose
+    if (test >= 16 && test <= 1024) mb = test;
+    if (mb == 124) { Log("UPLOAD upload pool kind 0 left at the game's 124 MB (UploadPoolMB 124)"); return; }
+    struct { const char* sig; int at; const char* what; } sites[2] = {
+        { "C7 47 5C 00 00 C0 07 C7 47 60 00 00 00 02", 3, "device constructor" },
+        { "C7 84 24 F4 02 00 00 00 00 C0 07", 7, "device_init" } };
+    for (auto& st : sites) {
+        int n = 0;
+        uint8_t* m = Scan(st.sig, &n);
+        if (n != 1) { Log("UPLOAD %s: %d matches, left alone", st.what, n); continue; }
+        uint32_t* imm = reinterpret_cast<uint32_t*>(m + st.at);
+        DWORD prot;
+        if (*imm != 0x7c00000 || !VirtualProtect(imm, 4, PAGE_EXECUTE_READWRITE, &prot)) { Log("UPLOAD %s: unexpected value or protect failed, left alone", st.what); continue; }
+        *imm = uint32_t(mb) << 20;
+        VirtualProtect(imm, 4, prot, &prot);
+        FlushInstructionCache(GetCurrentProcess(), imm, 4);
+        Log("UPLOAD upload pool kind 0: 124 MB -> %d MB in %s (exe+0x%llx)", mb, st.what, (unsigned long long)(reinterpret_cast<uint8_t*>(imm) - g_base));
+    }
+}
+
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(inst);
@@ -7115,12 +8741,14 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID) {
     g_noSettings = IniInt(L"Lab", L"NoSettings", 0);
     MH_Initialize();
     BlockNetwork();
+    InstallSaveAccountEarly();
     Log("DeathStrandingVR %s (build %d) loaded, real winhttp %p (%s)", MOD_VERSION, BUILD_NUMBER, real, chained ? "winhttp_chain.dll" : "system");
     Log("SETTINGS resolution %d%%, HUD %d size %d left %d up %d distance %d, menu size %d left %d up %d distance %d, menu key %#x, known headset rate %.0f Hz, force shadows %d detail %d, keep render size %d, lab eyes %d mask %d no settings %d",
         g_set.resolution, g_set.hudMode, g_set.hudSize, g_set.hudX, g_set.hudY, g_set.hudDist, g_set.menuSize, g_set.menuX, g_set.menuY, g_set.menuDist, g_set.menuKey, g_knownHz,
         g_forceShadow, g_forceLod, g_keepRenderSize, int(g_vrEyes), int(g_maskOff), g_noSettings);
     CameraSwayOff();
     RaiseFrameScratch();
+    RaiseUploadPool();
     // The game saves the render size and window mode the mod asks for into settings.cfg, and a later start in fullscreen at that
     // size quits at once (RigB 2026-11-20). The player's own file is kept once as settings.cfg.vrbak; at every start only the size
     // and window lines are put back from it, before the game reads the file, so the player's other graphics choices stay.

@@ -135,7 +135,8 @@ Tested on an RTX 5090 with a Pimax Dream Air at 72 Hz and a Meta Quest 3 through
 - Online is blocked by the mod. Other players' structures and signs do not appear.
 - In VR the game runs in a window on your monitor.
 - If the game sits on a black screen after the first logo the first time you start it in VR, close it and start it again. This happened once in testing, right after a fresh install, and not again.
-- Known issues: in the rain cutscene the right eye's sky can show a hard edge, and a few soft effects (wheel dust, glow in tunnels) can look different between your eyes.
+- Known issues: in the rain cutscene the right eye's sky can show a hard edge. Some reflections, water, smoke and glow can look a little different between your eyes. A small lit patch on the ground near Sam during a scan shows in the left eye only. Objective and object icons show on the HUD panel, not in the world. The visor zoom does not zoom. The private room mirror stutters a little as Sam walks up to it.
+- If holding both thumbsticks does not open the menu, update to 1.1 or later. On 1.0, Steam Input turned on for the game hid the pad from the mod: set Steam, Death Stranding, Properties, Controller to "Disable Steam Input", or press Insert.
 - If VR cannot start (no headset, or no OpenXR runtime set), the mod says so in a message box and the game carries on flat on your monitor.
 - If something goes wrong, the log is `DeathStrandingVR.log` in the game folder. Please attach it to an issue, with a snapshot from the Developer page if you can.
 

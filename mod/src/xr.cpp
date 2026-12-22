@@ -499,6 +499,9 @@ struct Slot {
     uint64_t frame = 0;      // order of writing
     bool hasUi = false;
     bool screen = false;  // a flat screen picture (in ui), no eyes
+    ID3D12Resource* layoutBuf = nullptr;  // UI layout probe result (GPU) and its readback copy
+    ID3D12Resource* layoutRb = nullptr;
+    bool layoutPending = false;
 };
 static Slot g_slots[kSlots];
 static std::atomic<int> g_xrHolds{-1};  // slot the XR thread is copying from right now
@@ -510,7 +513,7 @@ static ID3D12RootSignature* g_blitRoot;
 static ID3D12PipelineState* g_blitPso;
 static ID3D12DescriptorHeap* g_blitHeap;
 static UINT g_inc;
-static const int kBlitDescPerSlot = 5;  // scene SRV, UI SRV, eye 0 UAV, eye 1 UAV, UI UAV
+static const int kBlitDescPerSlot = 6;  // scene SRV, UI SRV, eye 0 UAV, eye 1 UAV, UI UAV, UI layout result UAV
 
 static const char kBlitHlsl[] = R"(
 cbuffer C : register(b0) { float4 srcRect; float4 sizes; uint4 misc; };
@@ -532,6 +535,58 @@ void Main(uint3 id : SV_DispatchThreadID) {
     dst[id.xy] = c;
 }
 )";
+
+// UI layout probe (build 272, Steve 2026-12-21: the morphine delivery terminal was cut off although the prologue terminal and the
+// incinerator terminal were whole). With two views the game draws its HUD once per eye: the two halves of the UI target are the
+// same picture (build 112: diff 0.00). A full-screen menu such as the delivery terminal is laid out ONCE over the whole target, so
+// its halves differ. Until now the mod only knew a held menu by the game no longer drawing the 3D scene (frame scratch under
+// 30 MB); a terminal opened while the scene is still drawn was never seen and the panel kept the left half (cut off). This pass
+// compares the halves on a 128 x 64 grid (left point against the same point in the right half) on the GPU, 64 threads, and writes
+// {points with UI content, points that differ, frame tag}. The result is read back when the slot comes round again (3 frames).
+static const char kLayoutHlsl[] = R"(
+cbuffer C : register(b0) { float4 srcRect; float4 sizes; uint4 misc; };
+Texture2D src : register(t0);
+RWBuffer<uint> outb : register(u0);
+groupshared uint gc[64];
+groupshared uint gd[64];
+[numthreads(64, 1, 1)]
+void Main(uint3 t : SV_GroupThreadID) {
+    uint w = misc.x, h = misc.y, half = w / 2;
+    uint c = 0, d = 0;
+    for (uint i = t.x; i < 128 * 64; i += 64) {
+        uint gx = i % 128, gy = i / 128;
+        uint x = (gx * 2 + 1) * half / 256, y = (gy * 2 + 1) * h / 128;
+        float4 a = src.Load(int3(x, y, 0));
+        float4 b = src.Load(int3(x + half, y, 0));
+        a = saturate(a); b = saturate(b);
+        if (max(a.a, b.a) > 0.06) {
+            ++c;
+            float3 dc = abs(a.rgb * a.a - b.rgb * b.a);
+            if (abs(a.a - b.a) > 0.25 || max(dc.r, max(dc.g, dc.b)) > 0.25) ++d;
+        }
+    }
+    gc[t.x] = c;
+    gd[t.x] = d;
+    GroupMemoryBarrierWithGroupSync();
+    if (t.x == 0) {
+        uint sc = 0, sd = 0;
+        for (uint k = 0; k < 64; ++k) { sc += gc[k]; sd += gd[k]; }
+        outb[0] = sc; outb[1] = sd; outb[2] = misc.z; outb[3] = 0;
+    }
+}
+)";
+static ID3D12PipelineState* g_layoutPso;
+static std::atomic<int> g_layoutProbe{1};                  // 0 off, else on (the game side decides what to do with it)
+static std::atomic<uint64_t> g_layoutResult{0};            // content | diff << 16 | frame tag << 32, newest read back
+static std::atomic<uint64_t> g_layoutReads{0};
+void XrSetUiLayoutProbe(int on) { g_layoutProbe = on; }
+bool XrUiLayout(uint32_t* content, uint32_t* diff, uint64_t* reads) {
+    const uint64_t v = g_layoutResult.load();
+    *content = static_cast<uint32_t>(v & 0xffff);
+    *diff = static_cast<uint32_t>((v >> 16) & 0xffff);
+    *reads = g_layoutReads.load();
+    return *reads != 0;
+}
 
 using CompileFn = HRESULT(WINAPI*)(LPCVOID, SIZE_T, LPCSTR, const void*, void*, LPCSTR, LPCSTR, UINT, UINT, ID3DBlob**, ID3DBlob**);
 static CompileFn Compiler() {
@@ -559,6 +614,7 @@ static ID3D12Resource* MakeTex(int w, int h, DXGI_FORMAT f, D3D12_RESOURCE_FLAGS
     return r;
 }
 
+static D3D12_CPU_DESCRIPTOR_HANDLE CpuDesc(int i);
 static bool BlitSetup() {
     const CompileFn compile = Compiler();
     const HMODULE d12 = GetModuleHandleW(L"d3d12.dll");
@@ -608,6 +664,17 @@ static bool BlitSetup() {
         Log("XR copy pass pipeline failed");
         return false;
     }
+    {
+        ID3DBlob* lcs = nullptr, *le = nullptr;
+        D3D12_COMPUTE_PIPELINE_STATE_DESC lpd{};
+        if (SUCCEEDED(compile(kLayoutHlsl, sizeof(kLayoutHlsl) - 1, "uilayout", nullptr, nullptr, "Main", "cs_5_0", 0, 0, &lcs, &le))) {
+            lpd.pRootSignature = g_blitRoot;
+            lpd.CS.pShaderBytecode = lcs->GetBufferPointer();
+            lpd.CS.BytecodeLength = lcs->GetBufferSize();
+            if (FAILED(g_dev->CreateComputePipelineState(&lpd, IID_PPV_ARGS(&g_layoutPso)))) g_layoutPso = nullptr;
+        }
+        Log("XR UI layout probe %s%s", g_layoutPso ? "ready" : "not available: ", g_layoutPso ? "" : (le ? static_cast<const char*>(le->GetBufferPointer()) : "pipeline failed"));
+    }
     D3D12_DESCRIPTOR_HEAP_DESC hd{};
     hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
     hd.NumDescriptors = kSlots * kBlitDescPerSlot;
@@ -626,6 +693,30 @@ static bool BlitSetup() {
         g_dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&s.alloc));
         g_dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, s.alloc, nullptr, IID_PPV_ARGS(&s.list));
         s.list->Close();
+        if (g_layoutPso) {
+            D3D12_RESOURCE_DESC bd{};
+            bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+            bd.Width = 256;
+            bd.Height = 1;
+            bd.DepthOrArraySize = 1;
+            bd.MipLevels = 1;
+            bd.SampleDesc.Count = 1;
+            bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+            D3D12_HEAP_PROPERTIES hp{};
+            hp.Type = D3D12_HEAP_TYPE_DEFAULT;
+            bd.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+            if (FAILED(g_dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&s.layoutBuf)))) s.layoutBuf = nullptr;
+            hp.Type = D3D12_HEAP_TYPE_READBACK;
+            bd.Flags = D3D12_RESOURCE_FLAG_NONE;
+            if (FAILED(g_dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&s.layoutRb)))) s.layoutRb = nullptr;
+            if (s.layoutBuf) {
+                D3D12_UNORDERED_ACCESS_VIEW_DESC bu{};
+                bu.Format = DXGI_FORMAT_R32_UINT;
+                bu.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
+                bu.Buffer.NumElements = 4;
+                g_dev->CreateUnorderedAccessView(s.layoutBuf, nullptr, &bu, CpuDesc(i * kBlitDescPerSlot + 5));
+            }
+        }
     }
     return true;
 }
@@ -702,6 +793,20 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
         return false;
     }
     Slot& s = g_slots[pick];
+    if (s.layoutPending && s.layoutRb) {
+        // This slot's last copies are done on the GPU (checked above): its UI layout result can be read.
+        s.layoutPending = false;
+        const D3D12_RANGE rr{0, 16};
+        void* p = nullptr;
+        if (SUCCEEDED(s.layoutRb->Map(0, &rr, &p)) && p) {
+            const uint32_t* v = static_cast<const uint32_t*>(p);
+            g_layoutResult = static_cast<uint64_t>(std::min<uint32_t>(v[0], 0xffff)) | (static_cast<uint64_t>(std::min<uint32_t>(v[1], 0xffff)) << 16) |
+                             (static_cast<uint64_t>(v[2]) << 32);
+            ++g_layoutReads;
+            const D3D12_RANGE none{0, 0};
+            s.layoutRb->Unmap(0, &none);
+        }
+    }
     const D3D12_RESOURCE_DESC sd = screen ? ui->GetDesc() : scene->GetDesc();
     bool srgb = false;
     const DXGI_FORMAT rf = ReadFormat(sd.Format, &srgb);
@@ -816,6 +921,23 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
         l->SetComputeRootDescriptorTable(1, GpuDesc(base + 1));
         l->SetComputeRootDescriptorTable(2, GpuDesc(base + 4));
         l->Dispatch((s.uiW + 7) / 8, (s.uiH + 7) / 8, 1);
+        // UI layout probe: two views only (the UI target holds one copy of the HUD per eye, side by side).
+        if (!screen && !mono && g_layoutPso && s.layoutBuf && s.layoutRb && g_layoutProbe.load() && ud.Width >= 64 && ud.Height >= 64) {
+            struct { float rect[4], sizes[4]; uint32_t misc[4]; } lc{};
+            lc.misc[0] = static_cast<uint32_t>(ud.Width);
+            lc.misc[1] = static_cast<uint32_t>(ud.Height);
+            lc.misc[2] = static_cast<uint32_t>(serial);
+            l->SetPipelineState(g_layoutPso);
+            l->SetComputeRoot32BitConstants(0, 12, &lc, 0);
+            l->SetComputeRootDescriptorTable(1, GpuDesc(base + 1));
+            l->SetComputeRootDescriptorTable(2, GpuDesc(base + 5));
+            l->Dispatch(1, 1, 1);
+            Barrier(l, s.layoutBuf, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);
+            l->CopyBufferRegion(s.layoutRb, 0, s.layoutBuf, 0, 16);
+            Barrier(l, s.layoutBuf, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+            s.layoutPending = true;
+            l->SetPipelineState(g_blitPso);
+        }
     }
     if (!screen) for (int e = 0; e < 2; ++e) Barrier(l, s.eye[e], D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);
     if (doUi) Barrier(l, s.ui, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);

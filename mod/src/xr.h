@@ -36,6 +36,11 @@ void XrSetPanelEdgeMask(int on);
 void XrSetHeldMenuPanelWidth(float m);
 void XrSetHeldMenuAspect(int mode);
 void XrSetHeldMenuPanelHeight(float m);
+// UI layout probe (build 272): with two views, the newest comparison of the UI target's two halves on a 128 x 64 grid: points
+// with UI content, and of those the points where the halves differ (a menu laid out once over the whole target). reads = results
+// so far (0 = none yet). XrSetUiLayoutProbe(0) stops the GPU pass.
+bool XrUiLayout(uint32_t* content, uint32_t* diff, uint64_t* reads);
+void XrSetUiLayoutProbe(int on);
 bool XrRunning();        // session created
 int XrState();           // OpenXR session state (5 = focused)
 int64_t XrPeriodNs();    // display period the runtime reports, 0 before the first frame
