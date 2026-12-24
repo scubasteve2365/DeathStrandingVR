@@ -14,13 +14,13 @@ True stereo VR for Death Stranding Director's Cut. Both eyes are drawn from the 
 - A PC VR headset with a 64-bit OpenXR runtime. Two have been tested:
   - SteamVR, set as your OpenXR runtime (SteamVR settings, OpenXR)
   - Virtual Desktop's VDXR, for headsets like the Meta Quest 3
-- A gamepad. Xbox style pads are tested. Keyboard and mouse have not been tested.
+- A gamepad. Xbox style pads are tested. PS5 DualSense support for the mod menu is added but not tested: see [Good to know](#good-to-know). Keyboard and mouse have not been tested.
 - For DLSS in both eyes, an NVIDIA RTX card. Without DLSS the eyes draw at full size, which costs more.
 
 ## Install
 
-1. Unzip the release anywhere. Keep `Install Death Stranding VR.bat` and the `files` folder together.
-2. Double click `Install Death Stranding VR.bat` and type 1. It finds the game through Steam, copies two files into the game folder (`winhttp.dll` and `openxr_loader.dll`) and checks them. It changes no game files.
+1. Extract the whole zip first: right-click it, choose Extract All, then Extract. Do not run the bat from inside the zip.
+2. Open the extracted folder, where `Install Death Stranding VR.bat` and the `files` folder sit side by side. Double click the bat there and type 1. Do not copy anything into the game folder yourself. It finds the game through Steam, copies two files into the game folder (`winhttp.dll` and `openxr_loader.dll`) and checks them. It changes no game files.
 3. Start SteamVR or connect Virtual Desktop, then start the game from Steam. VR starts by itself.
 4. The start-up logos show in the headset. Press A to skip each one.
 5. Turn on NVIDIA DLSS (Quality) in the game's Graphics menu if you have an RTX card. A fresh install starts with DLSS off.
@@ -137,6 +137,8 @@ Tested on an RTX 5090 with a Pimax Dream Air at 72 Hz and a Meta Quest 3 through
 - If the game sits on a black screen after the first logo the first time you start it in VR, close it and start it again. This happened once in testing, right after a fresh install, and not again.
 - Known issues: in the rain cutscene the right eye's sky can show a hard edge. Some reflections, water, smoke and glow can look a little different between your eyes. A small lit patch on the ground near Sam during a scan shows in the left eye only. Objective and object icons show on the HUD panel, not in the world. The visor zoom does not zoom. The private room mirror stutters a little as Sam walks up to it.
 - If holding both thumbsticks does not open the menu, update to 1.1 or later. On 1.0, Steam Input turned on for the game hid the pad from the mod: set Steam, Death Stranding, Properties, Controller to "Disable Steam Input", or press Insert.
+- **PS5 DualSense:** support is added but **not tested**; I do not test with one. From 1.1.1 the mod reads the DualSense itself, over USB or Bluetooth, so holding both sticks (L3 and R3) should open the mod menu, with L1 / R1 to change section, Cross to select and Circle to close. This is for the mod menu only: haptics and triggers are the game's own business. If it gives you trouble, turn Steam Input on for the game (right click it in Steam, Properties, Controller), or press Insert. Reports with your log are welcome.
+- Insert opens and closes the mod menu whichever window is active, so pressing Insert in another program while you play also toggles it. The other keys (arrows, Enter, Page Up and Down, Esc) only work while the game's window on your monitor is the active one: click it once if they do nothing.
 - If VR cannot start (no headset, or no OpenXR runtime set), the mod says so in a message box and the game carries on flat on your monitor.
 - If something goes wrong, the log is `DeathStrandingVR.log` in the game folder. Please attach it to an issue, with a snapshot from the Developer page if you can.
 

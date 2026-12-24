@@ -104,9 +104,54 @@ function Test-SmartAppControl {
     return ($item -and $item.VerifiedAndReputablePolicyState -eq 1)
 }
 
+# True when the file is Death Stranding VR's own winhttp.dll (any version), not another mod's.
+function Test-OurDll([string]$path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $false }
+    $text = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($path))
+    return $text.Contains('DeathStrandingVR %s (build')
+}
+
+# True when this bat was opened from inside the zip: Windows and other zip programs then copy the bat alone to a temp folder.
+function Test-InsideZip {
+    if ($here -match '\.(zip|7z|rar)([\\/.]|$)') { return $true }
+    foreach ($temp in $env:TEMP, $env:TMP, [IO.Path]::GetTempPath()) {
+        if ($temp -and "$here\".StartsWith($temp.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+function Show-MissingFiles([string[]]$missing) {
+    Write-Host 'NOT INSTALLED. The mod files that belong with this bat were not found.' -ForegroundColor Yellow
+    Write-Host "Missing: $($missing -join ', ')"
+    Write-Host "This bat is running from: $here"
+    Write-Host ''
+    if (Test-InsideZip) {
+        Write-Host 'It looks like you opened this bat from inside the zip. Windows then runs the bat alone, without the mod files.'
+    } elseif (Test-Path -LiteralPath (Join-Path $here 'files')) {
+        Write-Host 'The files folder is here, but not everything is in it. Either the zip was only partly extracted, or your antivirus'
+        Write-Host 'removed a file. Look in Windows Security, Virus & threat protection, Protection history, or in your own antivirus.'
+    } else {
+        Write-Host 'There is no files folder next to this bat. The bat was moved or extracted without it.'
+    }
+    Write-Host ''
+    Write-Host 'What to do:'
+    Write-Host '  1. Find the DeathStrandingVR zip you downloaded. Right-click it and choose Extract All, then Extract.'
+    Write-Host '  2. Open the new folder. Go in until you see this bat and a folder called files side by side.'
+    Write-Host '  3. Double-click the bat there and type 1.'
+    Write-Host 'Do not move or copy anything into the game folder yourself. The bat finds the game and does that.'
+}
+
 try {
     Write-Host 'Death Stranding VR'
     Write-Host ''
+    if (-not $uninstall) {
+        $missing = @($files | Where-Object {
+            $path = Join-Path $filesDir $_
+            # A bat moved into the game folder can sit beside another mod's winhttp.dll. That one does not count.
+            -not (Test-Path -LiteralPath $path) -or ($_ -eq 'winhttp.dll' -and -not (Test-OurDll $path))
+        })
+        if ($missing.Count) { Show-MissingFiles $missing; exit 4 }
+    }
     $game = if ($given) { $given.Trim('"') } else { Find-Game }
     if (-not $game -or -not (Test-Path -LiteralPath (Join-Path $game $exeName))) {
         Write-Host "Could not find Death Stranding Director's Cut (Steam)."
@@ -133,7 +178,10 @@ try {
             $target = Join-Path $game $file
             if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force; Write-Host "Removed $file" }
         }
-        if (Test-Path -LiteralPath $chain) {
+        if (Test-OurDll $chain) {
+            Remove-Item -LiteralPath $chain -Force
+            Write-Host 'Removed winhttp_chain.dll (a copy of this mod)'
+        } elseif (Test-Path -LiteralPath $chain) {
             Move-Item -LiteralPath $chain (Join-Path $game 'winhttp.dll') -Force
             Write-Host 'Put back the other mod''s winhttp.dll (it was kept as winhttp_chain.dll)'
         }
@@ -167,15 +215,15 @@ try {
         exit 0
     }
 
-    foreach ($file in $files) {
-        if (-not (Test-Path -LiteralPath (Join-Path $filesDir $file))) {
-            Write-Host "$file is missing. Keep this bat next to the files folder from the zip."
-            exit 4
-        }
+    # Version 1.1 and older of this bat could rename the mod's own winhttp.dll to winhttp_chain.dll when the player had copied it
+    # into the game folder by hand. The mod would then load itself twice, so that copy goes.
+    if (Test-OurDll $chain) {
+        Remove-Item -LiteralPath $chain -Force
+        Write-Host 'Removed winhttp_chain.dll (a copy of this mod, left by an earlier try)'
     }
     # Another mod's winhttp.dll (ReShade, an ASI loader): kept as winhttp_chain.dll once, and the mod loads it.
     $target = Join-Path $game 'winhttp.dll'
-    if ((Test-Path -LiteralPath $target) -and -not (Test-Path -LiteralPath $marker)) {
+    if ((Test-Path -LiteralPath $target) -and -not (Test-Path -LiteralPath $marker) -and -not (Test-OurDll $target)) {
         if (Test-Path -LiteralPath $chain) {
             Write-Host 'There is a winhttp.dll and a winhttp_chain.dll in the game folder already, from another mod.'
             Write-Host 'Remove or move one of them, then run this again.'
@@ -187,8 +235,16 @@ try {
     foreach ($file in $files) {
         $source = Join-Path $filesDir $file
         $target = Join-Path $game $file
-        Copy-Item -LiteralPath $source $target -Force
+        # Run from the game folder with the files already beside it: nothing to copy.
+        if ((Resolve-Path -LiteralPath $filesDir).ProviderPath.TrimEnd('\') -ne (Resolve-Path -LiteralPath $game).ProviderPath.TrimEnd('\')) {
+            Copy-Item -LiteralPath $source $target -Force
+        }
         Unblock-File -LiteralPath $target -ErrorAction SilentlyContinue
+        if (-not (Test-Path -LiteralPath $target)) {
+            Write-Host "$file was removed from the game folder right after it was copied. Your antivirus probably did that."
+            Write-Host 'Look in Windows Security, Virus & threat protection, Protection history, or in your own antivirus.'
+            exit 5
+        }
         $a = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
         $b = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
         if ($a -ne $b) { Write-Host "$file did not copy correctly."; exit 5 }

@@ -17,7 +17,7 @@ target_compile_definitions(winhttp PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 set(OPENXR_DIR "C:/VRLab/bin/openxr_loader_1.1.65" CACHE PATH "Khronos OpenXR loader for Windows (include and x64/bin)")
 set(DLSS_INCLUDE "C:/VRLab/reference/ofxr-deps/DLSS/include" CACHE PATH "NVIDIA DLSS SDK include folder (nvsdk_ngx_defs.h, nvsdk_ngx_params.h), github.com/NVIDIA/DLSS")
 target_include_directories(winhttp PRIVATE ${OPENXR_DIR}/include ${DLSS_INCLUDE})
-target_link_libraries(winhttp PRIVATE minhook ws2_32 dxguid ole32 windowscodecs psapi runtimeobject)
+target_link_libraries(winhttp PRIVATE minhook ws2_32 dxguid ole32 windowscodecs psapi runtimeobject setupapi hid)
 set_property(TARGET winhttp minhook PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 add_custom_command(TARGET winhttp POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:winhttp> ${CMAKE_CURRENT_SOURCE_DIR}/../build/winhttp.dll

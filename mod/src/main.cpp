@@ -29,14 +29,16 @@
 #include <windows.gaming.input.h>
 #include <wrl/client.h>
 #include <wrl/wrappers/corewrappers.h>
+#include <setupapi.h>
+#include <hidsdi.h>
 
-#define BUILD_NUMBER 293  // 293: release 1.1 = 292 with the version set to 1.1, nothing else. 292: 291 + LightVolumeEye only with two eye views and no sink mirror (Steve's shade line down the middle at the sink and in cutscenes before the snap to 3D). 291: 290 + mist per eye leaves whole-width views alone (sink mirror reflection, MirrorMono 2: Steve's shade line down the middle). 290: 289 + [Fix] PivotPitch default 2 (GitHub issue 1: in the private room the view follows the game's pitch while the camera turns in place, so every option prompt can be aimed at). 289: combined: 288 (MirrorStereo default 2: sink mirror in 3D; DlssOddWidth default 1: per-eye DLSS on odd render widths, Steve's Rebuilt Stereo blur) + HUD thread's 285 ([Fix] HeldMenuLayoutSlow). 285: 284 + UI layout slow rules ([Fix] HeldMenuLayoutSlow: window on a full-screen dimmer, small window; Steve's cut-off mission complete window on build 284). 288: 287 + lab MirrorStereo (mirrormono 2/3: sink mirror in 3D, view 1 alternates eyes in the right half, other eye held; per-eye DLSS on the right half; off, default stays 1 = flat). 287: 286 + per-eye DLSS refusal logged, lab [Lab] DlssOddWidth / live dlssodd (Rebuilt Stereo on an odd render width, Steve's L/M blur; off). 286: 284 + [Fix] MirrorMono default on (private room sink mirror: the game draws the reflection with view 0, mode 2, both rectangles whole width; view 0 left to the game, view 1 drawn in the right half, both eyes get it; GitHub issue 2) + lab mode0fix, rectfix, vpdump (probes, off). 284: 283 + [Fix] ChiralBothViews default on (BTs in both eyes; RigB: both eyes equal with samepoint, parallax right, GPU cost 0). 283: lab [Lab] TagSites / live tagsites (two more last-view tag effect groups; off) + crash thread's 281 (EffectViewTables bit 8, BT tar crash) merged with lab 282 (281 + lab [Lab] ChiralBothViews / live chiral (BTs' particle draw for every view, BT_ONE_EYE_ANSWER 1a+1b; off). lab 281: lab 280 + lab [Lab] MainOnlyGates / live mainonly (bits 1/2/4 NOP three main-view-only branches, for the BT in one eye; off).; lab 280 = 279 + lab 277b BT replay). 281: 280 + [Fix] EffectViewTables bit 8 = shared entry at the line effect update (exe+0x29a5d5b), split from bit 4 (effect table update, exe+0x365f7fd); BT tar crash split. 280: 279 + the failure line lists the stream's subobject types and the input layout pointer (empty vertex layout hunt). 279: 278 + lab [Lab] PsoFailDump=1 writes the shaders of a refused pipeline beside the game (DeathStrandingVR_pso_<vs|ps>_<hash>.dxbc). 278: 277 + [Fix] PipelineRescue=2 (default): when every rescue try is refused, the game gets a pipeline that draws nothing (same root signature, targets and depth format, the mod's empty shaders), so a refused effect is missing instead of the game stopping (Steve's BT capture crash); lab psofailall. 277: 276 + pipeline rescue first tries the game's own root signature (High-res textures rewrites static samplers; Steve's BT capture crash), failure line names the root signature and DXBC parts, lab psofail. 276: 275 + 271 (ParticleLightingOneEye) + 272 (held menu by UI layout), combined. 272: 270 + held menu by UI layout ([Fix] HeldMenuLayout, UI target halves compared on the GPU; Steve's cut-off morphine delivery terminal, 2026-12-21). 275: 273 + [Fix] EffectViewTables bit 4, shared entry (both views use the first entry: scan wave and route line in both eyes; default 7; 274 tried entry order, left wave weaker). 273: 270 + [Fix] EffectViewTables (scan wave, route line, holograms with two views; SCAN_HOLO_ANSWER F1+F2, lab effviews), build 269 probes behind [Lab] ScanProbes. 271: 270 + [Fix] ParticleLightingOneEye (default 1: right view skips LightSampling, uses the left view's particle light samples; one-eye dust/smoke), live lsoneeye. 270: 269 + lab save switch ([Lab] SaveAccountId) hooked from DllMain, its calls logged (stopped working under veearelab with the Dec 2026 Steam client). 269: 268 + lab fsprobe (ForwardSorter input per view) and iaprobe (render item add sites), scan wave lead. 268: 267 + lab: [Fix] HeldUiOneRect (heldrectsui from the ini, doubled Codec subtitles), LSFIX two-view log lines and lab modes 4/5 (skip one view's LightSampling) for Steve's one-eye smoke, BTs, water (2026-12-20). 267: 266 + GPU breadcrumbs per render job ([Fix] GpuBreadcrumbs), lab gpumark/gpumarkreport. 266: 265 + GPU crash record (DRED, [Fix] GpuCrashLog), GPU names logged, lab removedevice. 265: 264 + upload pool kind 0 raised 124 -> 256 MB ([VR] UploadPoolMB) and UPLOAD log line (Steve RigA crash 2026-12-20). 264: 263 + pipeline watch: failed pipeline creations logged with their desc, [Fix] PipelineRescue (player crash with the scanner in Native, Dx12-ErrorCode 0x80070057), psolog, draw census stacks. 263: 262 + a log line for every stick click with where the mod saw it (GitHub issue 1 follow-up). 262: 1.0.1 test: menu combo from the game's own pad reads when the mod's own XInput read sees no pad (GitHub issue 1). Before: 261 = release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
+#define BUILD_NUMBER 294  // 294: release 1.1.1 = 293 + PS5 DualSense for the mod menu (dualsense.inc, not tested with a real pad) and the menu key alone works whichever window is in front (logged). 293: release 1.1 = 292 with the version set to 1.1, nothing else. 292: 291 + LightVolumeEye only with two eye views and no sink mirror (Steve's shade line down the middle at the sink and in cutscenes before the snap to 3D). 291: 290 + mist per eye leaves whole-width views alone (sink mirror reflection, MirrorMono 2: Steve's shade line down the middle). 290: 289 + [Fix] PivotPitch default 2 (GitHub issue 1: in the private room the view follows the game's pitch while the camera turns in place, so every option prompt can be aimed at). 289: combined: 288 (MirrorStereo default 2: sink mirror in 3D; DlssOddWidth default 1: per-eye DLSS on odd render widths, Steve's Rebuilt Stereo blur) + HUD thread's 285 ([Fix] HeldMenuLayoutSlow). 285: 284 + UI layout slow rules ([Fix] HeldMenuLayoutSlow: window on a full-screen dimmer, small window; Steve's cut-off mission complete window on build 284). 288: 287 + lab MirrorStereo (mirrormono 2/3: sink mirror in 3D, view 1 alternates eyes in the right half, other eye held; per-eye DLSS on the right half; off, default stays 1 = flat). 287: 286 + per-eye DLSS refusal logged, lab [Lab] DlssOddWidth / live dlssodd (Rebuilt Stereo on an odd render width, Steve's L/M blur; off). 286: 284 + [Fix] MirrorMono default on (private room sink mirror: the game draws the reflection with view 0, mode 2, both rectangles whole width; view 0 left to the game, view 1 drawn in the right half, both eyes get it; GitHub issue 2) + lab mode0fix, rectfix, vpdump (probes, off). 284: 283 + [Fix] ChiralBothViews default on (BTs in both eyes; RigB: both eyes equal with samepoint, parallax right, GPU cost 0). 283: lab [Lab] TagSites / live tagsites (two more last-view tag effect groups; off) + crash thread's 281 (EffectViewTables bit 8, BT tar crash) merged with lab 282 (281 + lab [Lab] ChiralBothViews / live chiral (BTs' particle draw for every view, BT_ONE_EYE_ANSWER 1a+1b; off). lab 281: lab 280 + lab [Lab] MainOnlyGates / live mainonly (bits 1/2/4 NOP three main-view-only branches, for the BT in one eye; off).; lab 280 = 279 + lab 277b BT replay). 281: 280 + [Fix] EffectViewTables bit 8 = shared entry at the line effect update (exe+0x29a5d5b), split from bit 4 (effect table update, exe+0x365f7fd); BT tar crash split. 280: 279 + the failure line lists the stream's subobject types and the input layout pointer (empty vertex layout hunt). 279: 278 + lab [Lab] PsoFailDump=1 writes the shaders of a refused pipeline beside the game (DeathStrandingVR_pso_<vs|ps>_<hash>.dxbc). 278: 277 + [Fix] PipelineRescue=2 (default): when every rescue try is refused, the game gets a pipeline that draws nothing (same root signature, targets and depth format, the mod's empty shaders), so a refused effect is missing instead of the game stopping (Steve's BT capture crash); lab psofailall. 277: 276 + pipeline rescue first tries the game's own root signature (High-res textures rewrites static samplers; Steve's BT capture crash), failure line names the root signature and DXBC parts, lab psofail. 276: 275 + 271 (ParticleLightingOneEye) + 272 (held menu by UI layout), combined. 272: 270 + held menu by UI layout ([Fix] HeldMenuLayout, UI target halves compared on the GPU; Steve's cut-off morphine delivery terminal, 2026-12-21). 275: 273 + [Fix] EffectViewTables bit 4, shared entry (both views use the first entry: scan wave and route line in both eyes; default 7; 274 tried entry order, left wave weaker). 273: 270 + [Fix] EffectViewTables (scan wave, route line, holograms with two views; SCAN_HOLO_ANSWER F1+F2, lab effviews), build 269 probes behind [Lab] ScanProbes. 271: 270 + [Fix] ParticleLightingOneEye (default 1: right view skips LightSampling, uses the left view's particle light samples; one-eye dust/smoke), live lsoneeye. 270: 269 + lab save switch ([Lab] SaveAccountId) hooked from DllMain, its calls logged (stopped working under veearelab with the Dec 2026 Steam client). 269: 268 + lab fsprobe (ForwardSorter input per view) and iaprobe (render item add sites), scan wave lead. 268: 267 + lab: [Fix] HeldUiOneRect (heldrectsui from the ini, doubled Codec subtitles), LSFIX two-view log lines and lab modes 4/5 (skip one view's LightSampling) for Steve's one-eye smoke, BTs, water (2026-12-20). 267: 266 + GPU breadcrumbs per render job ([Fix] GpuBreadcrumbs), lab gpumark/gpumarkreport. 266: 265 + GPU crash record (DRED, [Fix] GpuCrashLog), GPU names logged, lab removedevice. 265: 264 + upload pool kind 0 raised 124 -> 256 MB ([VR] UploadPoolMB) and UPLOAD log line (Steve RigA crash 2026-12-20). 264: 263 + pipeline watch: failed pipeline creations logged with their desc, [Fix] PipelineRescue (player crash with the scanner in Native, Dx12-ErrorCode 0x80070057), psolog, draw census stacks. 263: 262 + a log line for every stick click with where the mod saw it (GitHub issue 1 follow-up). 262: 1.0.1 test: menu combo from the game's own pad reads when the mod's own XInput read sees no pad (GitHub issue 1). Before: 261 = release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
 static bool MovieOnScreen();
 static double MovieClosedAgo();          // seconds since the last full-size movie closed (1e9 if none)
 static volatile int g_afterMovieMs = 4000;  // [Fix] AfterMovieStereoMs
 static volatile int g_movieOneView = 1;     // [Fix] MovieOneView
-#define MOD_VERSION "1.1"
-#define MOD_VERSION_W L"1.1"
+#define MOD_VERSION "1.1.1"
+#define MOD_VERSION_W L"1.1.1"
 
 static const char* const kNames[] = {
 #include "winhttp_names.inc"
@@ -5814,6 +5816,7 @@ static LRESULT CALLBACK H_Wndproc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 
 // ---------------------------------------------------------------- mod menu (Phase 1 rows only)
 static std::atomic<bool> g_menuOpen{false}, g_padSwallow{false}, g_keysSwallow{false}, g_menuKeys{false};
+static std::atomic<bool> g_menuDs{false};  // the menu was last driven by a DualSense: show its button names
 static int g_menuTab = 0, g_menuRow = 0;
 enum Item { I_STEREO, I_RECENTER, I_PITCH, I_HUDMODE, I_RES, I_HUDSIZE, I_HUDX, I_HUDY, I_HUDDIST, I_MSIZE, I_MX, I_MY, I_MDIST, I_SNAP, I_CLOSE, I_SAMEPOINT, I_CLOUDSHARP, I_CENTRED, I_OCCL, I_TILES, I_DLSSMV, I_LOADBASE, I_LOADPERF, I_PICTURE, I_VIEW, I_WORLDSCALE, I_TILEEYE, I_VOLEYE, I_SWAPHALVES, I_SHADOWQ, I_MISTEYE, I_HIRESTEX, I_VIGNETTE, I_RBMV, I_SNAPSERIES };
 struct Tab { const wchar_t* name; std::vector<Item> items; };
@@ -6132,8 +6135,8 @@ static void MenuDraw() {
     SelectObject(dc, smallF);
     SetTextColor(dc, dim);
     RECT lbR{14, tabTop, 40, tabBottom}, rbR{kMenuW - 40, tabTop, kMenuW - 14, tabBottom};
-    DrawTextW(dc, g_menuKeys.load() ? L"‹" : L"LB", -1, &lbR, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
-    DrawTextW(dc, g_menuKeys.load() ? L"›" : L"RB", -1, &rbR, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+    DrawTextW(dc, g_menuKeys.load() ? L"‹" : g_menuDs.load() ? L"L1" : L"LB", -1, &lbR, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+    DrawTextW(dc, g_menuKeys.load() ? L"›" : g_menuDs.load() ? L"R1" : L"RB", -1, &rbR, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
     SelectObject(dc, tabF);
     fill(40, tabBottom + 4, kMenuW - 40, tabBottom + 5, rule);
     // Rows.
@@ -6175,6 +6178,7 @@ static void MenuDraw() {
     SetTextColor(dc, dim);
     RECT help{40, kMenuH - 56, kMenuW - 40, kMenuH - 14};
     DrawTextW(dc, g_menuKeys.load() ? L"PgUp / PgDn: section     Arrows: choose and change     Enter: select     Esc or Insert: close"
+                                    : g_menuDs.load() ? L"L1 / R1: section    Left stick or D-pad: choose and change    Cross: select    Circle: close"
                                     : L"LB / RB: section     Left stick or D-pad: choose and change     A: select     B: close",
               -1, &help, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
     GdiFlush();
@@ -6479,8 +6483,10 @@ static FnCreateFileW o_createFileW;
 static FnReadFile o_readFile;
 static std::atomic<HANDLE> g_hidHandles[8];
 static std::atomic<uint32_t> c_hidReads{0};
+#include "dualsense.inc"
 static HANDLE WINAPI H_CreateFileW(LPCWSTR path, DWORD a, DWORD sh, LPSECURITY_ATTRIBUTES sa, DWORD cd, DWORD fl, HANDLE t) {
     HANDLE h = o_createFileW(path, a, sh, sa, cd, fl, t);
+    { const DWORD err = GetLastError(); DsNoteOpen(path, a, sh, fl, h); SetLastError(err); }
     if (path && h != INVALID_HANDLE_VALUE && (wcsstr(path, L"hid#") || wcsstr(path, L"HID#") || wcsstr(path, L"{4d1e55b2"))) {
         for (auto& slot : g_hidHandles) { HANDLE e = nullptr; if (slot.compare_exchange_strong(e, h)) break; }
         static std::atomic<int> logged{0};
@@ -6490,7 +6496,10 @@ static HANDLE WINAPI H_CreateFileW(LPCWSTR path, DWORD a, DWORD sh, LPSECURITY_A
 }
 static BOOL WINAPI H_ReadFile(HANDLE h, LPVOID b, DWORD n, LPDWORD rd, LPOVERLAPPED ov) {
     for (auto& slot : g_hidHandles) if (slot.load() == h) { ++c_hidReads; break; }
-    return o_readFile(h, b, n, rd, ov);
+    if (!DsGameHandle(h)) return o_readFile(h, b, n, rd, ov);
+    const BOOL ok = o_readFile(h, b, n, rd, ov);
+    DsAfterRead(h, b, rd, ov, ok);
+    return ok;
 }
 // Pad, third path (build 46): Steam Input. Steve's Bluetooth pad reaches the game through ISteamInput ("SteamInput006"; the game
 // has a SteamInputDevice class) even with every Windows.Gaming.Input read blanked. Hook the interface's GetDigitalActionData
@@ -6732,6 +6741,7 @@ static void InstallInputHooks() {
         if (sb == MH_OK) sb = MH_EnableHook(fb);
         Log("PAD probe GetRawInputBuffer hook: %s", MH_StatusToString(sb));
     }
+    InstallDualSense();
     InstallMsgHooks();
     g_binkScreen = IniInt(L"Fix", L"MoviesOnScreen", 1);
     g_afterMovieMs = std::clamp(IniInt(L"Fix", L"AfterMovieStereoMs", 4000), 0, 20000);
@@ -6835,13 +6845,22 @@ static void PollMenu() {
         if (sb && !buttons) src = 6;
         buttons |= sb;
     }
+    // Build 294: a PS5 DualSense, read by the mod itself (dualsense.inc, not tested with a real pad).
+    WORD dsButtons = 0;
+    short dsLx = 0, dsLy = 0;
+    if (DsRead(&dsButtons, &dsLx, &dsLy)) {
+        if (dsButtons && !buttons) src = 7;
+        buttons |= dsButtons;
+        if (std::abs(int(dsLx)) > std::abs(int(st.lx))) st.lx = dsLx;
+        if (std::abs(int(dsLy)) > std::abs(int(st.ly))) st.ly = dsLy;
+    }
     // Build 263 (GitHub issue 1 follow-up): log every stick click press and release with where the mod saw it, so one player log
     // shows whether L3/R3 reach the mod at all. At most 20 lines a minute.
     {
         static WORD lastClicks = 0;
         static ULONGLONG minuteStart = 0;
         static int linesThisMinute = 0;
-        static const wchar_t* const kPadSrc[7] = {L"no pad", L"xinput1_4", L"private xinput copy", L"XINPUTUAP", L"game's XInput reads", L"game's Windows.Gaming.Input reads", L"game's Steam Input reads"};
+        static const wchar_t* const kPadSrc[8] = {L"no pad", L"xinput1_4", L"private xinput copy", L"XINPUTUAP", L"game's XInput reads", L"game's Windows.Gaming.Input reads", L"game's Steam Input reads", L"DualSense"};
         const WORD clicks = WORD(buttons & 0x00C0);
         if (clicks != lastClicks) {
             if (now - minuteStart > 60000) { minuteStart = now; linesThisMinute = 0; }
@@ -6865,6 +6884,7 @@ static void PollMenu() {
     if (g_padSwallow && !g_menuOpen && buttons == 0) g_padSwallow = false;
     const bool anyKey = key(VK_UP) || key(VK_DOWN) || key(VK_LEFT) || key(VK_RIGHT) || key(VK_RETURN) || key(VK_ESCAPE) || key(VK_PRIOR) || key(VK_NEXT) || key(g_set.menuKey);
     if (g_keysSwallow && !g_menuOpen && !anyKey) g_keysSwallow = false;
+    if (buttons) g_menuDs = src == 7;
     // Open/close: both sticks held 0.5 s, or the menu key.
     static ULONGLONG chordSince = 0;
     static bool chordDone = false, keyWas = false;
@@ -6881,10 +6901,19 @@ static void PollMenu() {
         chordSince = 0;
         chordDone = false;
     }
-    const bool keyNow = key(g_set.menuKey);
+    // Build 294 (player on 1.1: Insert did nothing, no reason in the log): the menu key alone works whichever window is in front.
+    // With another window in front, Shift, Ctrl, Alt or Windows held with it is that app's own shortcut (Shift+Insert pastes);
+    // decided when the key goes down, so letting go of Shift first does not toggle the menu.
+    auto rawKey = [](int vk) { return ((o_asyncKey ? o_asyncKey(vk) : GetAsyncKeyState(vk)) & 0x8000) != 0; };
+    static bool rawWas = false, rawTheirs = false;
+    const bool raw = rawKey(g_set.menuKey);
+    if (raw && !rawWas) rawTheirs = !front && (rawKey(VK_SHIFT) || rawKey(VK_CONTROL) || rawKey(VK_MENU) || rawKey(VK_LWIN) || rawKey(VK_RWIN));
+    rawWas = raw;
+    const bool keyNow = raw && !rawTheirs;
     if (keyNow && !keyWas) {
         keyWas = true;
         g_menuKeys = true;
+        if (!front) Log("KEYS menu key pressed while another window is in front: menu toggled, the other menu keys need the game window in front");
         if (g_menuOpen) MenuClose(); else MenuOpen();
         return;
     }
@@ -6937,6 +6966,7 @@ static void IntroPoll() {
         struct { DWORD packet; WORD buttons; uint8_t lt, rt; short lx, ly, rx, ry; } st{};
         for (DWORD p = 0; p < 4; ++p) if (get(p, &st) == 0) { buttons = st.buttons; break; }
     }
+    { WORD db = 0; short dx = 0, dy = 0; if (DsRead(&db, &dx, &dy)) buttons |= db; }
     const bool front = GameInFront();
     auto key = [front](int vk) { return front && ((o_asyncKey ? o_asyncKey(vk) : GetAsyncKeyState(vk)) & 0x8000) != 0; };
     const bool pad = (buttons & 0x1000) != 0, kb = key(VK_RETURN) || key(VK_SPACE);
@@ -7959,6 +7989,7 @@ static void StatLines(double dt) {
         const uint32_t x = c_xinput.load(), w = c_wgi.load(), b = c_wgiBlanked.load(), hd = c_rawHid.load();
         if (true) Log("PAD game reads in this period: XInput %u, Windows.Gaming.Input %u (blanked %u), raw HID packets %u, raw buffer calls %u (HID %u, other %u), HID file reads %u, Steam Input digital %u analog %u (blanked %u), key messages blocked %u (pad keys %u, last vk %#x), key states blocked %u, D-pad/LB/RB held in blanked reads: XInput %u WGI %u, menu %s, WGI hook %s", x - lx, w - lw, b - lb, hd - lh, c_rawBufCalls.exchange(0), c_rawBufHid.exchange(0), c_rawBufOther.exchange(0), c_hidReads.exchange(0), c_siDigital.exchange(0), c_siAnalog.exchange(0), c_siBlanked.exchange(0), c_msgBlocked.exchange(0), c_msgGamepadVk.exchange(0), g_lastBlockedVk.load(), c_keyStateBlocked.exchange(0), c_xinputBtnSeen.exchange(0), c_wgiBtnSeen.exchange(0), g_menuOpen.load() ? "open" : "closed", g_wgiHooked ? "on" : "off");
         lx = x; lw = w; lb = b; lh = hd;
+        if (g_dsGameHas.load()) Log("DUALSENSE game reads in this period: %u (%u overlapped), blanked %u", c_dsGameReads.exchange(0), c_dsGamePending.exchange(0), c_dsBlanked.exchange(0));
     }
     if (g_rbMode) {
         const EyeCamRec& a = g_eyeCam[0], &b = g_eyeCam[1];
