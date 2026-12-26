@@ -78,7 +78,6 @@ No gamepad at hand? Press **Insert** on the keyboard to open and close the menu 
 |---|---|
 | HUD | Fixed (the default) keeps the HUD in place in the room. Follows head keeps it in front of your face. Hidden turns it off |
 | HUD size, left / right, up / down, distance | Size and place of the HUD panel |
-| Markers in the world | On (the default) puts marker icons (your map markers, routes, cargo, delivery targets) at their real place in the 3D world. Off shows them on the HUD panel, as the flat game places them |
 | Picture | How the HUD and menus reach your headset. Auto (the default) uses Steady on Virtual Desktop and Panel everywhere else. Panel is sharpest. Steady draws them into each eye, for headsets where panels stretch when you turn your head |
 
 ### Menu

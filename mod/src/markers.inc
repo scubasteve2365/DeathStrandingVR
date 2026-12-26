@@ -1,4 +1,4 @@
-// Markers in the 3D world (build 295 lab, 296 menu row "Markers in the world", [HUD] WorldMarkers).
+// Markers in the 3D world (build 295 lab, always on from build 298).
 // [Lab] Markers3D=0 leaves the hooks out altogether. The game projects its in-world HUD icons (DSUIMarkerHUDLogic, 256 slots)
 // with the flat game camera onto the 16:9 HUD canvas; the mod shows that canvas on a panel in the room, so an icon sits in the
 // wrong direction. Here: the icons in view are left out of the left (shown) HUD copy, each is drawn into its own cell of the
@@ -388,7 +388,7 @@ static void MkInstall() {
     g_mkHalf = reinterpret_cast<FnMkHalf>(g_sigs[S_MKHALF].at);
     const bool ok = Hook(S_MKPROJ, H_MkProj, &o_mkProj) && Hook(S_MKUPDATE, H_MkUpdate, &o_mkUpdate) && Hook(S_MKELEM, H_MkElem, &o_mkElem) && Hook(S_MKRECT, H_MkRect, &o_mkRect);
     g_mkInstalled = ok;
-    g_mkMode = !ok ? 0 : m < 0 ? g_set.worldMarkers : std::clamp(m - 1, 0, 3);  // [Lab] Markers3D: 1 = hooks in, mode 0; 2, 3, 4 = mode 1, 2, 3 from the start
+    g_mkMode = !ok ? 0 : m < 0 ? 1 : std::clamp(m - 1, 0, 3);  // [Lab] Markers3D: 1 = hooks in, mode 0; 2, 3, 4 = mode 1, 2, 3 from the start
     Log("MARK markers in the world: hooks %s, mode %d", ok ? "in" : "FAILED", int(g_mkMode));
 }
 
