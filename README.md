@@ -78,6 +78,7 @@ No gamepad at hand? Press **Insert** on the keyboard to open and close the menu 
 |---|---|
 | HUD | Fixed (the default) keeps the HUD in place in the room. Follows head keeps it in front of your face. Hidden turns it off |
 | HUD size, left / right, up / down, distance | Size and place of the HUD panel |
+| Markers in the world | On (the default) puts marker icons (your map markers, routes, cargo, delivery targets) at their real place in the 3D world. Off shows them on the HUD panel, as the flat game places them |
 | Picture | How the HUD and menus reach your headset. Auto (the default) uses Steady on Virtual Desktop and Panel everywhere else. Panel is sharpest. Steady draws them into each eye, for headsets where panels stretch when you turn your head |
 
 ### Menu
@@ -135,7 +136,8 @@ Tested on an RTX 5090 with a Pimax Dream Air at 72 Hz and a Meta Quest 3 through
 - Online is blocked by the mod. Other players' structures and signs do not appear.
 - In VR the game runs in a window on your monitor.
 - If the game sits on a black screen after the first logo the first time you start it in VR, close it and start it again. This happened once in testing, right after a fresh install, and not again.
-- Known issues: in the rain cutscene the right eye's sky can show a hard edge. Some reflections, water, smoke and glow can look a little different between your eyes. A small lit patch on the ground near Sam during a scan shows in the left eye only. Objective and object icons show on the HUD panel, not in the world. The visor zoom does not zoom. The private room mirror stutters a little as Sam walks up to it.
+- Marker icons stand in the 3D world. As in the flat game, the markers you place on the map only show while you hold LB and for a moment after, and icons show through hills and walls. A marker outside your view is an arrow at the edge of the HUD panel.
+- Known issues: in the rain cutscene the right eye's sky can show a hard edge. Some reflections, water, smoke and glow can look a little different between your eyes. A small lit patch on the ground near Sam during a scan shows in the left eye only. In Rebuilt Stereo, a wall in the Capital Knot City garage exit tunnel can turn black from some angles; Native is fine. The visor zoom does not zoom. The private room mirror stutters a little as Sam walks up to it.
 - If holding both thumbsticks does not open the menu, update to 1.1 or later. On 1.0, Steam Input turned on for the game hid the pad from the mod: set Steam, Death Stranding, Properties, Controller to "Disable Steam Input", or press Insert.
 - **PS5 DualSense:** support is added but **not tested**; I do not test with one. From 1.1.1 the mod reads the DualSense itself, over USB or Bluetooth, so holding both sticks (L3 and R3) should open the mod menu, with L1 / R1 to change section, Cross to select and Circle to close. This is for the mod menu only: haptics and triggers are the game's own business. If it gives you trouble, turn Steam Input on for the game (right click it in Steam, Properties, Controller), or press Insert. Reports with your log are welcome.
 - Insert opens and closes the mod menu whichever window is active, so pressing Insert in another program while you play also toggles it. The other keys (arrows, Enter, Page Up and Down, Esc) only work while the game's window on your monitor is the active one: click it once if they do nothing.

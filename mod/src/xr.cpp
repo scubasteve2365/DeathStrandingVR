@@ -556,10 +556,11 @@ void Main(uint3 t : SV_GroupThreadID) {
     for (uint i = t.x; i < 128 * 64; i += 64) {
         uint gx = i % 128, gy = i / 128;
         uint x = (gx * 2 + 1) * half / 256, y = (gy * 2 + 1) * h / 128;
+        if (y < misc.w) continue;  // build 296: marker cells in use above this line of the right half
         float4 a = src.Load(int3(x, y, 0));
         float4 b = src.Load(int3(x + half, y, 0));
         a = saturate(a); b = saturate(b);
-        if (max(a.a, b.a) > 0.06) {
+        if ((misc.w > 0 ? b.a : max(a.a, b.a)) > 0.06) {
             ++c;
             float3 dc = abs(a.rgb * a.a - b.rgb * b.a);
             if (abs(a.a - b.a) > 0.25 || max(dc.r, max(dc.g, dc.b)) > 0.25) ++d;
@@ -571,7 +572,7 @@ void Main(uint3 t : SV_GroupThreadID) {
     if (t.x == 0) {
         uint sc = 0, sd = 0;
         for (uint k = 0; k < 64; ++k) { sc += gc[k]; sd += gd[k]; }
-        outb[0] = sc; outb[1] = sd; outb[2] = misc.z; outb[3] = 0;
+        outb[0] = sc; outb[1] = sd; outb[2] = misc.z; outb[3] = misc.w;
     }
 }
 )";
@@ -580,6 +581,13 @@ static std::atomic<int> g_layoutProbe{1};                  // 0 off, else on (th
 static std::atomic<uint64_t> g_layoutResult{0};            // content | diff << 16 | frame tag << 32, newest read back
 static std::atomic<uint64_t> g_layoutReads{0};
 void XrSetUiLayoutProbe(int on) { g_layoutProbe = on; }
+static std::atomic<uint32_t> g_marksOver{0};               // build 296: see XrMarksOver
+static std::atomic<uint64_t> g_marksOverReads{0};
+bool XrMarksOver(uint32_t* over, uint64_t* reads) {
+    *over = g_marksOver.load();
+    *reads = g_marksOverReads.load();
+    return *reads != 0;
+}
 bool XrUiLayout(uint32_t* content, uint32_t* diff, uint64_t* reads) {
     const uint64_t v = g_layoutResult.load();
     *content = static_cast<uint32_t>(v & 0xffff);
@@ -769,12 +777,13 @@ static void Max(std::atomic<uint64_t>& m, uint64_t v) {
 static std::atomic<uint64_t> g_lastSceneLog{0};
 
 #include "rebuild_xr.inc"
+#include "markers_xr.inc"
 
 // Alternate eye: each eye's last drawn picture and its pose serial (game queue only).
 static ID3D12Resource* g_heldEyeTex[2] = {};
 static uint64_t g_heldSerial[2] = {};
 static std::atomic<uint64_t> c_altFrames{0}, c_altHeldMissing{0};
-bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4], ID3D12Resource* ui, uint32_t uiState, uint64_t serial, bool mono, bool uiLeftHalf, int altEye) {
+bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4], ID3D12Resource* ui, uint32_t uiState, uint64_t serial, bool mono, bool uiLeftHalf, int altEye, const XrMarkers* marks, int uiPass) {
     if (!g_running.load() || !g_blitPso || (!scene && !ui)) return false;
     const bool screen = scene == nullptr;
     const uint64_t t0 = NowUs();
@@ -800,9 +809,11 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
         void* p = nullptr;
         if (SUCCEEDED(s.layoutRb->Map(0, &rr, &p)) && p) {
             const uint32_t* v = static_cast<const uint32_t*>(p);
+            if (v[3]) { g_marksOver = v[1]; ++g_marksOverReads; } else {
             g_layoutResult = static_cast<uint64_t>(std::min<uint32_t>(v[0], 0xffff)) | (static_cast<uint64_t>(std::min<uint32_t>(v[1], 0xffff)) << 16) |
                              (static_cast<uint64_t>(v[2]) << 32);
             ++g_layoutReads;
+            }
             const D3D12_RANGE none{0, 0};
             s.layoutRb->Unmap(0, &none);
         }
@@ -922,11 +933,12 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
         l->SetComputeRootDescriptorTable(2, GpuDesc(base + 4));
         l->Dispatch((s.uiW + 7) / 8, (s.uiH + 7) / 8, 1);
         // UI layout probe: two views only (the UI target holds one copy of the HUD per eye, side by side).
-        if (!screen && !mono && g_layoutPso && s.layoutBuf && s.layoutRb && g_layoutProbe.load() && ud.Width >= 64 && ud.Height >= 64) {
+        if (!screen && !mono && uiPass != 1 && g_layoutPso && s.layoutBuf && s.layoutRb && g_layoutProbe.load() && ud.Width >= 64 && ud.Height >= 64) {
             struct { float rect[4], sizes[4]; uint32_t misc[4]; } lc{};
             lc.misc[0] = static_cast<uint32_t>(ud.Width);
             lc.misc[1] = static_cast<uint32_t>(ud.Height);
             lc.misc[2] = static_cast<uint32_t>(serial);
+            lc.misc[3] = marks ? static_cast<uint32_t>((marks->n + 4) / 5 * ud.Height / 5) : 0;  // first line below the marker cells in use
             l->SetPipelineState(g_layoutPso);
             l->SetComputeRoot32BitConstants(0, 12, &lc, 0);
             l->SetComputeRootDescriptorTable(1, GpuDesc(base + 1));
@@ -965,6 +977,13 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
         ++c_altFrames;
     } else g_heldSerial[0] = g_heldSerial[1] = 0;
     if (!screen && !mono && !alt) rbx::Run(l, pick, s.eye, g_eyeW, g_eyeH, serial, altEye);
+    if (marks && !screen && !mono && doUi) {  // build 295 lab: marker icons, last, over the finished (or rebuilt) eyes
+        const bool eyeOk[2] = {s.serialEye[0] == serial, s.serialEye[1] == serial};
+        D3D12_SHADER_RESOURCE_VIEW_DESC msv = sv;
+        bool msrgb = false;
+        msv.Format = ReadFormat(ud.Format, &msrgb);
+        mkx::Run(l, pick, s.eye, g_eyeW, g_eyeH, ui, msv, msrgb, *marks, eyeOk);
+    }
     if (!sceneOk) Barrier(l, scene, readState, sceneBefore);
     if (doUi && !uiOk) Barrier(l, ui, readState, uiBefore);
     l->Close();
@@ -972,6 +991,7 @@ bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int rect[4]
     g_queue->ExecuteCommandLists(1, lists);
     s.gameDone = ++g_gameFenceValue;
     g_queue->Signal(g_gameFence, s.gameDone);
+    if (uiPass == 2) return true;  // probe only: the newest picture stays the one before
     s.serial = serial;
     s.frame = ++g_slotFrame;
     s.hasUi = doUi;

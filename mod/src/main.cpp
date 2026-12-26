@@ -32,13 +32,13 @@
 #include <setupapi.h>
 #include <hidsdi.h>
 
-#define BUILD_NUMBER 294  // 294: release 1.1.1 = 293 + PS5 DualSense for the mod menu (dualsense.inc, not tested with a real pad) and the menu key alone works whichever window is in front (logged). 293: release 1.1 = 292 with the version set to 1.1, nothing else. 292: 291 + LightVolumeEye only with two eye views and no sink mirror (Steve's shade line down the middle at the sink and in cutscenes before the snap to 3D). 291: 290 + mist per eye leaves whole-width views alone (sink mirror reflection, MirrorMono 2: Steve's shade line down the middle). 290: 289 + [Fix] PivotPitch default 2 (GitHub issue 1: in the private room the view follows the game's pitch while the camera turns in place, so every option prompt can be aimed at). 289: combined: 288 (MirrorStereo default 2: sink mirror in 3D; DlssOddWidth default 1: per-eye DLSS on odd render widths, Steve's Rebuilt Stereo blur) + HUD thread's 285 ([Fix] HeldMenuLayoutSlow). 285: 284 + UI layout slow rules ([Fix] HeldMenuLayoutSlow: window on a full-screen dimmer, small window; Steve's cut-off mission complete window on build 284). 288: 287 + lab MirrorStereo (mirrormono 2/3: sink mirror in 3D, view 1 alternates eyes in the right half, other eye held; per-eye DLSS on the right half; off, default stays 1 = flat). 287: 286 + per-eye DLSS refusal logged, lab [Lab] DlssOddWidth / live dlssodd (Rebuilt Stereo on an odd render width, Steve's L/M blur; off). 286: 284 + [Fix] MirrorMono default on (private room sink mirror: the game draws the reflection with view 0, mode 2, both rectangles whole width; view 0 left to the game, view 1 drawn in the right half, both eyes get it; GitHub issue 2) + lab mode0fix, rectfix, vpdump (probes, off). 284: 283 + [Fix] ChiralBothViews default on (BTs in both eyes; RigB: both eyes equal with samepoint, parallax right, GPU cost 0). 283: lab [Lab] TagSites / live tagsites (two more last-view tag effect groups; off) + crash thread's 281 (EffectViewTables bit 8, BT tar crash) merged with lab 282 (281 + lab [Lab] ChiralBothViews / live chiral (BTs' particle draw for every view, BT_ONE_EYE_ANSWER 1a+1b; off). lab 281: lab 280 + lab [Lab] MainOnlyGates / live mainonly (bits 1/2/4 NOP three main-view-only branches, for the BT in one eye; off).; lab 280 = 279 + lab 277b BT replay). 281: 280 + [Fix] EffectViewTables bit 8 = shared entry at the line effect update (exe+0x29a5d5b), split from bit 4 (effect table update, exe+0x365f7fd); BT tar crash split. 280: 279 + the failure line lists the stream's subobject types and the input layout pointer (empty vertex layout hunt). 279: 278 + lab [Lab] PsoFailDump=1 writes the shaders of a refused pipeline beside the game (DeathStrandingVR_pso_<vs|ps>_<hash>.dxbc). 278: 277 + [Fix] PipelineRescue=2 (default): when every rescue try is refused, the game gets a pipeline that draws nothing (same root signature, targets and depth format, the mod's empty shaders), so a refused effect is missing instead of the game stopping (Steve's BT capture crash); lab psofailall. 277: 276 + pipeline rescue first tries the game's own root signature (High-res textures rewrites static samplers; Steve's BT capture crash), failure line names the root signature and DXBC parts, lab psofail. 276: 275 + 271 (ParticleLightingOneEye) + 272 (held menu by UI layout), combined. 272: 270 + held menu by UI layout ([Fix] HeldMenuLayout, UI target halves compared on the GPU; Steve's cut-off morphine delivery terminal, 2026-12-21). 275: 273 + [Fix] EffectViewTables bit 4, shared entry (both views use the first entry: scan wave and route line in both eyes; default 7; 274 tried entry order, left wave weaker). 273: 270 + [Fix] EffectViewTables (scan wave, route line, holograms with two views; SCAN_HOLO_ANSWER F1+F2, lab effviews), build 269 probes behind [Lab] ScanProbes. 271: 270 + [Fix] ParticleLightingOneEye (default 1: right view skips LightSampling, uses the left view's particle light samples; one-eye dust/smoke), live lsoneeye. 270: 269 + lab save switch ([Lab] SaveAccountId) hooked from DllMain, its calls logged (stopped working under veearelab with the Dec 2026 Steam client). 269: 268 + lab fsprobe (ForwardSorter input per view) and iaprobe (render item add sites), scan wave lead. 268: 267 + lab: [Fix] HeldUiOneRect (heldrectsui from the ini, doubled Codec subtitles), LSFIX two-view log lines and lab modes 4/5 (skip one view's LightSampling) for Steve's one-eye smoke, BTs, water (2026-12-20). 267: 266 + GPU breadcrumbs per render job ([Fix] GpuBreadcrumbs), lab gpumark/gpumarkreport. 266: 265 + GPU crash record (DRED, [Fix] GpuCrashLog), GPU names logged, lab removedevice. 265: 264 + upload pool kind 0 raised 124 -> 256 MB ([VR] UploadPoolMB) and UPLOAD log line (Steve RigA crash 2026-12-20). 264: 263 + pipeline watch: failed pipeline creations logged with their desc, [Fix] PipelineRescue (player crash with the scanner in Native, Dx12-ErrorCode 0x80070057), psolog, draw census stacks. 263: 262 + a log line for every stick click with where the mod saw it (GitHub issue 1 follow-up). 262: 1.0.1 test: menu combo from the game's own pad reads when the mod's own XInput read sees no pad (GitHub issue 1). Before: 261 = release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
+#define BUILD_NUMBER 297  // 297: release 1.2 = 296 + subtitles once on flat panels ([Fix] HeldHudOnce). 296: 295 + HUD row Markers in the world ([HUD] WorldMarkers, default on). 295: lab markers in the 3D world. 294: release 1.1.1 = 293 + PS5 DualSense for the mod menu (dualsense.inc, not tested with a real pad) and the menu key alone works whichever window is in front (logged). 293: release 1.1 = 292 with the version set to 1.1, nothing else. 292: 291 + LightVolumeEye only with two eye views and no sink mirror (Steve's shade line down the middle at the sink and in cutscenes before the snap to 3D). 291: 290 + mist per eye leaves whole-width views alone (sink mirror reflection, MirrorMono 2: Steve's shade line down the middle). 290: 289 + [Fix] PivotPitch default 2 (GitHub issue 1: in the private room the view follows the game's pitch while the camera turns in place, so every option prompt can be aimed at). 289: combined: 288 (MirrorStereo default 2: sink mirror in 3D; DlssOddWidth default 1: per-eye DLSS on odd render widths, Steve's Rebuilt Stereo blur) + HUD thread's 285 ([Fix] HeldMenuLayoutSlow). 285: 284 + UI layout slow rules ([Fix] HeldMenuLayoutSlow: window on a full-screen dimmer, small window; Steve's cut-off mission complete window on build 284). 288: 287 + lab MirrorStereo (mirrormono 2/3: sink mirror in 3D, view 1 alternates eyes in the right half, other eye held; per-eye DLSS on the right half; off, default stays 1 = flat). 287: 286 + per-eye DLSS refusal logged, lab [Lab] DlssOddWidth / live dlssodd (Rebuilt Stereo on an odd render width, Steve's L/M blur; off). 286: 284 + [Fix] MirrorMono default on (private room sink mirror: the game draws the reflection with view 0, mode 2, both rectangles whole width; view 0 left to the game, view 1 drawn in the right half, both eyes get it; GitHub issue 2) + lab mode0fix, rectfix, vpdump (probes, off). 284: 283 + [Fix] ChiralBothViews default on (BTs in both eyes; RigB: both eyes equal with samepoint, parallax right, GPU cost 0). 283: lab [Lab] TagSites / live tagsites (two more last-view tag effect groups; off) + crash thread's 281 (EffectViewTables bit 8, BT tar crash) merged with lab 282 (281 + lab [Lab] ChiralBothViews / live chiral (BTs' particle draw for every view, BT_ONE_EYE_ANSWER 1a+1b; off). lab 281: lab 280 + lab [Lab] MainOnlyGates / live mainonly (bits 1/2/4 NOP three main-view-only branches, for the BT in one eye; off).; lab 280 = 279 + lab 277b BT replay). 281: 280 + [Fix] EffectViewTables bit 8 = shared entry at the line effect update (exe+0x29a5d5b), split from bit 4 (effect table update, exe+0x365f7fd); BT tar crash split. 280: 279 + the failure line lists the stream's subobject types and the input layout pointer (empty vertex layout hunt). 279: 278 + lab [Lab] PsoFailDump=1 writes the shaders of a refused pipeline beside the game (DeathStrandingVR_pso_<vs|ps>_<hash>.dxbc). 278: 277 + [Fix] PipelineRescue=2 (default): when every rescue try is refused, the game gets a pipeline that draws nothing (same root signature, targets and depth format, the mod's empty shaders), so a refused effect is missing instead of the game stopping (Steve's BT capture crash); lab psofailall. 277: 276 + pipeline rescue first tries the game's own root signature (High-res textures rewrites static samplers; Steve's BT capture crash), failure line names the root signature and DXBC parts, lab psofail. 276: 275 + 271 (ParticleLightingOneEye) + 272 (held menu by UI layout), combined. 272: 270 + held menu by UI layout ([Fix] HeldMenuLayout, UI target halves compared on the GPU; Steve's cut-off morphine delivery terminal, 2026-12-21). 275: 273 + [Fix] EffectViewTables bit 4, shared entry (both views use the first entry: scan wave and route line in both eyes; default 7; 274 tried entry order, left wave weaker). 273: 270 + [Fix] EffectViewTables (scan wave, route line, holograms with two views; SCAN_HOLO_ANSWER F1+F2, lab effviews), build 269 probes behind [Lab] ScanProbes. 271: 270 + [Fix] ParticleLightingOneEye (default 1: right view skips LightSampling, uses the left view's particle light samples; one-eye dust/smoke), live lsoneeye. 270: 269 + lab save switch ([Lab] SaveAccountId) hooked from DllMain, its calls logged (stopped working under veearelab with the Dec 2026 Steam client). 269: 268 + lab fsprobe (ForwardSorter input per view) and iaprobe (render item add sites), scan wave lead. 268: 267 + lab: [Fix] HeldUiOneRect (heldrectsui from the ini, doubled Codec subtitles), LSFIX two-view log lines and lab modes 4/5 (skip one view's LightSampling) for Steve's one-eye smoke, BTs, water (2026-12-20). 267: 266 + GPU breadcrumbs per render job ([Fix] GpuBreadcrumbs), lab gpumark/gpumarkreport. 266: 265 + GPU crash record (DRED, [Fix] GpuCrashLog), GPU names logged, lab removedevice. 265: 264 + upload pool kind 0 raised 124 -> 256 MB ([VR] UploadPoolMB) and UPLOAD log line (Steve RigA crash 2026-12-20). 264: 263 + pipeline watch: failed pipeline creations logged with their desc, [Fix] PipelineRescue (player crash with the scanner in Native, Dx12-ErrorCode 0x80070057), psolog, draw census stacks. 263: 262 + a log line for every stick click with where the mod saw it (GitHub issue 1 follow-up). 262: 1.0.1 test: menu combo from the game's own pad reads when the mod's own XInput read sees no pad (GitHub issue 1). Before: 261 = release candidate 2: 260 + menu text (DEVELOPER tab name fits, Stereo row reads Native while DLSS is off); release candidate 1 for version 1.0 = build 253 (251 + 252 truck straps + 255 LightSamplingPerEye off) merged with main; history in git and HANDOFF.md
 static bool MovieOnScreen();
 static double MovieClosedAgo();          // seconds since the last full-size movie closed (1e9 if none)
 static volatile int g_afterMovieMs = 4000;  // [Fix] AfterMovieStereoMs
 static volatile int g_movieOneView = 1;     // [Fix] MovieOneView
-#define MOD_VERSION "1.1.1"
-#define MOD_VERSION_W L"1.1.1"
+#define MOD_VERSION "1.2"
+#define MOD_VERSION_W L"1.2"
 
 static const char* const kNames[] = {
 #include "winhttp_names.inc"
@@ -77,6 +77,7 @@ static double Now() {
 struct Settings {
     int resolution = 100;    // percent of the size OpenXR recommends, per eye (next launch)
     int hudMode = 0;         // 0 Fixed, 1 Follows head, 2 Hidden
+    int worldMarkers = 1;    // 1: marker icons stand at their place in the world (build 296), 0: on the HUD panel as the game draws them
     int hudSize = 160, hudX = 0, hudY = -10, hudDist = 180;   // centimetres
     int menuSize = 110, menuX = 0, menuY = -10, menuDist = 140;
     int menuKey = VK_INSERT;
@@ -95,6 +96,7 @@ static void IniPut(const wchar_t* sec, const wchar_t* key, int v) {
 static void LoadSettings() {
     g_set.resolution = std::clamp(IniInt(L"VR", L"Resolution", 100), 50, 200);
     g_set.hudMode = std::clamp(IniInt(L"HUD", L"Mode", 0), 0, 2);
+    g_set.worldMarkers = IniInt(L"HUD", L"WorldMarkers", 1) ? 1 : 0;
     g_set.hudSize = std::clamp(IniInt(L"HUD", L"Size", 160), 40, 400);
     g_set.hudX = std::clamp(IniInt(L"HUD", L"Left", 0), -150, 150);
     g_set.hudY = std::clamp(IniInt(L"HUD", L"Up", -10), -150, 150);
@@ -112,6 +114,7 @@ static void LoadSettings() {
 static void SaveSettings() {
     IniPut(L"VR", L"Resolution", g_set.resolution);
     IniPut(L"HUD", L"Mode", g_set.hudMode);
+    IniPut(L"HUD", L"WorldMarkers", g_set.worldMarkers);
     IniPut(L"HUD", L"Size", g_set.hudSize);
     IniPut(L"HUD", L"Left", g_set.hudX);
     IniPut(L"HUD", L"Up", g_set.hudY);
@@ -357,10 +360,18 @@ static Sig g_sigs[] = {
     {"tag_b_write1", "41 80 BF 80 00 00 00 00 74 0D 48 8B 44 24 28 8B 80 48 07 00 00 EB 08 48 8B 44 24 40 8B 40 10 24 03 88 41 50", 0},
     {"tag_b_write2", "41 80 BD 80 00 00 00 00 74 0D 48 8B 44 24 28 8B 80 48 07 00 00 EB 08 48 8B 44 24 40 8B 40 10 24 03 88 41 50", 0},
     {"tag_b_match", "0F B6 44 24 28 33 C3 A8 03 0F 94 C0 48 8B 8C 24 E0 00 00 00", 0},
+    // Build 295 lab (markers.inc): marker HUD update exe+0x3096960, world to HUD exe+0x329dd60, HUD pass per rectangle exe+0x36170b0,
+    // HUD element draw exe+0x36fdd90, canvas half size exe+0x329e9c0.
+    {"marker_update", "4C 8B DC 55 41 54 49 8D AB ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 49 89 5B 18 4C 8B E1", 0},
+    {"ui_world_to_hud", "40 53 55 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B F1", 0},
+    {"hud_pass_rect", "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 83 B9 ?? ?? ?? ?? 00 49 8B F8", 0},
+    {"hud_element_draw", "40 53 41 57 48 83 EC 58 C5 FA 10 81 ?? ?? ?? ?? C5 F8 29 74 24 30", 0},
+    {"hud_canvas_half", "4C 8B 05 ?? ?? ?? ?? 49 8B 90 ?? ?? ?? ?? 48 85 D2 74 0A 8B 42 34", 0},
+    {"hud_over_rect", "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 83 B9 ?? ?? ?? ?? 00 49 8B F9", 0},  // build 297: second HUD layer (subtitles) per rectangle, exe+0x36189b0
 };
 enum { S_CSS, S_CSS_VP, S_CSS_SINGLE, S_GVU, S_PRESENT, S_LIMITER, S_GMU, S_SETRECTS, S_MVI, S_MAINRECT, S_VIEWMODES, S_WNDPROC, S_FINAL, S_VSPOLL, S_GRCALL, S_PPOPT,
        S_CULLMASK, S_SCRATCH, S_SCRATCHRESET, S_HALFRES, S_CLOUDPICK, S_LIGHTHIST, S_GEOMW, S_CLOUDJOB, S_CLOUDRENDER, S_RECTDRAW, S_PIX2VIEW,
-       S_CLOUDMARCH, S_CLOUDRESOLVE, S_CLOUDCOPY, S_CLOUDPIXRECT, S_CLOUDCS, S_CLOUDDISPATCH, S_LCGATE, S_OCCLUSION, S_VPSET, S_SCISSOR, S_BATCHCALL, S_FWDCOPY, S_SHAFTGATE, S_SHAFTRSB, S_INSCATTER, S_INSCATTERDISP, S_SHAFTORTHO, S_SHAFTP2W, S_SHAFTLIGHT, S_FULLRECT, S_CLOUDKEY, S_RTDESC, S_CLOUDREPROJ, S_TILEGATE1, S_TILEGATE2, S_TILEGATE3, S_VIEWCONST, S_FXBYTES, S_VIEWCB, S_INSCB, S_TILEVIS, S_FORCESUBJ, S_GAMESTATE2, S_SUBJCHECK, S_CAMEVENT, S_LCIDXPASS, S_CUBEIDXPASS, S_LCIDXBOX, S_CUBEIDXBOX, S_SETVPSC, S_VOLPASS, S_HALFDEPTHMESH, S_VOLCLEAR, S_INTROLOGO, S_ENTITYUPD, S_INTROTICK, S_STREAMBUDGET, S_SUNVIEWCALL, S_SPOTSHA, S_SPOTSHB, S_FWDVIEWS, S_FWDCOPYCALL, S_LIGHT1, S_SEQUPD, S_SEQLOCMOVER, S_GETPLAYER, S_PHYSCALL, S_REPUPD, S_REPBLEND, S_REPINTERP, S_ENTPRE, S_MRBLEND, S_MODELCUR, S_MENURENDER, S_SKINBLEND, S_SKINLAYOUT, S_POSEBLEND, S_LSVIEW, S_LSCTX, S_D3DFATAL, S_EFFCOUNT, S_EFFUPD, S_EFFUPD2, S_EFFMATCH, S_FWDSORT, S_ITEMADD, S_PARTSUB, S_SEENUPD, S_VISWALK, S_MAINONLYA, S_MAINONLYB, S_MAINONLYC, S_CHIRALW, S_CHIRALM, S_TAGAW, S_TAGAM, S_TAGBW1, S_TAGBW2, S_TAGBM, S_COUNT };
+       S_CLOUDMARCH, S_CLOUDRESOLVE, S_CLOUDCOPY, S_CLOUDPIXRECT, S_CLOUDCS, S_CLOUDDISPATCH, S_LCGATE, S_OCCLUSION, S_VPSET, S_SCISSOR, S_BATCHCALL, S_FWDCOPY, S_SHAFTGATE, S_SHAFTRSB, S_INSCATTER, S_INSCATTERDISP, S_SHAFTORTHO, S_SHAFTP2W, S_SHAFTLIGHT, S_FULLRECT, S_CLOUDKEY, S_RTDESC, S_CLOUDREPROJ, S_TILEGATE1, S_TILEGATE2, S_TILEGATE3, S_VIEWCONST, S_FXBYTES, S_VIEWCB, S_INSCB, S_TILEVIS, S_FORCESUBJ, S_GAMESTATE2, S_SUBJCHECK, S_CAMEVENT, S_LCIDXPASS, S_CUBEIDXPASS, S_LCIDXBOX, S_CUBEIDXBOX, S_SETVPSC, S_VOLPASS, S_HALFDEPTHMESH, S_VOLCLEAR, S_INTROLOGO, S_ENTITYUPD, S_INTROTICK, S_STREAMBUDGET, S_SUNVIEWCALL, S_SPOTSHA, S_SPOTSHB, S_FWDVIEWS, S_FWDCOPYCALL, S_LIGHT1, S_SEQUPD, S_SEQLOCMOVER, S_GETPLAYER, S_PHYSCALL, S_REPUPD, S_REPBLEND, S_REPINTERP, S_ENTPRE, S_MRBLEND, S_MODELCUR, S_MENURENDER, S_SKINBLEND, S_SKINLAYOUT, S_POSEBLEND, S_LSVIEW, S_LSCTX, S_D3DFATAL, S_EFFCOUNT, S_EFFUPD, S_EFFUPD2, S_EFFMATCH, S_FWDSORT, S_ITEMADD, S_PARTSUB, S_SEENUPD, S_VISWALK, S_MAINONLYA, S_MAINONLYB, S_MAINONLYC, S_CHIRALW, S_CHIRALM, S_TAGAW, S_TAGAM, S_TAGBW1, S_TAGBW2, S_TAGBM, S_MKUPDATE, S_MKPROJ, S_MKRECT, S_MKELEM, S_MKHALF, S_HUDOVER, S_COUNT };
 static uint8_t* Rip(uint8_t* ins, int dispOff, int insLen) { return ins + insLen + *reinterpret_cast<int32_t*>(ins + dispOff); }
 
 // Globals resolved from the signatures (HOOK_MAP sections 2, 6, 8 and 10).
@@ -2163,6 +2174,8 @@ struct FrameMsg {
     int altEye;  // -1 both eyes, 0 or 1: only this eye was drawn (alternate eye), in the left half
     bool leftOnly;  // build 194: a held picture last drawn with one view (left half only): both eyes get the left half
     bool rightOnly;  // build 286: the game uses view 0 itself (private room mirror): both eyes get view 1, drawn in the right half
+    XrMarkers marks;  // build 295 lab: marker icons to put into the eyes (n = 0 without)
+    int uiPass;       // build 297: 0 plain, 1 per-eye HUD drawn once over the whole UI target, 2 plain frame for the layout check only
 };
 static const int kFifo = 8;
 static FrameMsg g_fifo[kFifo];
@@ -2692,8 +2705,20 @@ static void CamSmooth(double* pos, float* R, float* F, float* U) {
     InterlockedIncrement(&c_csSmoothFrames);
 }
 
+static volatile int g_uiFull = 0;                   // lab: the whole UI target to the slot (both halves), to compare them
+static volatile bool g_heldMenuOn = false;
+template <class T> static bool Hook(int s, void* det, T* orig);
+static volatile int g_heldMenuWhole = 1;
+#include "markers.inc"
 // The eye camera for one eye from the game's camera block (in place). Also kept in g_eyeCam for the rebuild (step 3).
 static void EyeCam(uint8_t* copy, int eyeIdx) {
+    if (g_mkInstalled && eyeIdx == 0) {  // build 295 lab: the game's own camera and the head pose, for the marker probe
+        MkGameCam& k = g_mkGame;
+        memcpy(k.pos, copy, 24); memcpy(k.R, copy + 0x18, 12); memcpy(k.F, copy + 0x24, 12); memcpy(k.U, copy + 0x30, 12); memcpy(k.e, copy + 0x40, 24);
+        const XrEyePose& hp = g_pose[0];
+        k.hp[0] = hp.px; k.hp[1] = hp.py; k.hp[2] = hp.pz; k.hp[3] = hp.qx; k.hp[4] = hp.qy; k.hp[5] = hp.qz; k.hp[6] = hp.qw;
+        k.serial = g_poseSerial;
+    }
     double* pos = reinterpret_cast<double*>(copy);
     float* R = reinterpret_cast<float*>(copy + 0x18);  // right
     float* F = reinterpret_cast<float*>(copy + 0x24);  // forward
@@ -4059,12 +4084,9 @@ static volatile int g_heldLayout = 1;     // [Fix] HeldMenuLayout (build 272), s
 static volatile int g_heldLayoutPct = 40;  // [Fix] HeldMenuLayoutPct
 static volatile int g_heldLayoutSlow = 1;  // [Fix] HeldMenuLayoutSlow (build 285), see LayoutUpdate
 static int g_heldMenuFix = 1;                       // [Fix] HeldMenuHold
-static volatile int g_uiFull = 0;                   // lab: the whole UI target to the slot (both halves), to compare them
 // Held game menu, whole UI (Issue 3, build 112): Steve's delivery terminal (build 111 snapshot DSVR_20261203_163515_ui) is laid
 // out on one 16:9 canvas stretched over the WHOLE two-eye UI target, not once per eye like the HUD: the left half showed only
 // the menu's left part ("Deliver R..." cut at the eye edge). While held, the whole target goes to the panel. [Fix] HeldMenuWholeUi.
-static volatile int g_heldMenuWhole = 1;
-static volatile bool g_heldMenuOn = false;
 static volatile int g_heldMenuMargin = 0;            // [Fix] HeldMenuMargin, thousandths of the UI width cut off each side
 static std::atomic<uint64_t> g_lastDrawnSerial{0};   // pose serial of the last frame that drew the scene
 // Held picture from one view (build 194, Steve's Quest 3 run of build 159, 2026-12-13): in Rebuilt Stereo the game draws one view
@@ -5540,6 +5562,10 @@ static void* __fastcall H_Final(void* a, void* b, void* c, void* d, void* e, voi
         if (m.leftOnly) m.altEye = -1;
         m.rightOnly = !m.mono && !m.leftOnly && g_rectsFor == 2 && g_mirrorActive;
         if (m.rightOnly && MirStereo()) m.altEye = g_mirParity;  // build 288 lab: only this eye was drawn, in the right half
+        m.marks.n = 0;
+        if (g_mkMode == 1 && g_mkDrawn && g_mkSerial == m.serial && !m.mono && !m.leftOnly && !m.rightOnly) m.marks = g_mkFrame;
+        m.uiPass = g_onceNow ? 1 : g_onceTest ? 2 : 0;
+        g_onceNow = g_onceTest = false;
         if (g_gtrMax) GTrace('F', m.serial);
         g_fifoHead = head + 1;
         if (head + 1 - g_fifoTail.load() > kFifo - 1) g_fifoTail = head + 2 - kFifo;
@@ -5568,7 +5594,7 @@ static void* __fastcall H_Present(void* sc) {
             if (m.serial && !m.mono && !MovieOnScreen()) {
                 stereo = true;
                 g_lastStereoT = Now();
-                const bool heldWhole = g_heldMenuOn && g_heldMenuWhole && !g_uiFull;
+                const bool heldWhole = (g_heldMenuOn && g_heldMenuWhole && !g_uiFull) || m.uiPass == 1;
                 XrSetUiCrop(heldWhole ? std::clamp(static_cast<int>(g_heldMenuMargin), 0, 400) / 1000.0f : -1.0f);
                 static bool s_leftOnly = false;
                 if (m.leftOnly != s_leftOnly) {
@@ -5582,7 +5608,8 @@ static void* __fastcall H_Present(void* sc) {
                 const bool mirAlt = m.rightOnly && m.altEye >= 0;
                 int mirRect[4] = {rightRect[0], m.rect[1], rightRect[0] + 2 * (rightRect[2] - rightRect[0]), m.rect[3]};
                 const bool ok = XrSubmitFrame(m.scene, m.sceneState, m.leftOnly ? halfRect : mirAlt ? mirRect : m.rightOnly ? rightRect : m.rect, m.ui, m.uiState, m.serial,
-                                              m.leftOnly || (m.rightOnly && !mirAlt), !(g_uiFull || heldWhole), mirAlt ? m.altEye : m.rightOnly ? -1 : m.altEye);
+                                              m.leftOnly || (m.rightOnly && !mirAlt), !(g_uiFull || heldWhole), mirAlt ? m.altEye : m.rightOnly ? -1 : m.altEye,
+                                              m.marks.n && !g_uiFull && !heldWhole ? &m.marks : nullptr, m.uiPass);
                 if (!ok) InterlockedIncrement64(&c_submitFail);
                 if (g_gtrMax) GTrace('P', m.serial, ok ? 1 : 0, uint32_t(head - tail));
             }
@@ -5818,7 +5845,7 @@ static LRESULT CALLBACK H_Wndproc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 static std::atomic<bool> g_menuOpen{false}, g_padSwallow{false}, g_keysSwallow{false}, g_menuKeys{false};
 static std::atomic<bool> g_menuDs{false};  // the menu was last driven by a DualSense: show its button names
 static int g_menuTab = 0, g_menuRow = 0;
-enum Item { I_STEREO, I_RECENTER, I_PITCH, I_HUDMODE, I_RES, I_HUDSIZE, I_HUDX, I_HUDY, I_HUDDIST, I_MSIZE, I_MX, I_MY, I_MDIST, I_SNAP, I_CLOSE, I_SAMEPOINT, I_CLOUDSHARP, I_CENTRED, I_OCCL, I_TILES, I_DLSSMV, I_LOADBASE, I_LOADPERF, I_PICTURE, I_VIEW, I_WORLDSCALE, I_TILEEYE, I_VOLEYE, I_SWAPHALVES, I_SHADOWQ, I_MISTEYE, I_HIRESTEX, I_VIGNETTE, I_RBMV, I_SNAPSERIES };
+enum Item { I_WORLDMARK, I_STEREO, I_RECENTER, I_PITCH, I_HUDMODE, I_RES, I_HUDSIZE, I_HUDX, I_HUDY, I_HUDDIST, I_MSIZE, I_MX, I_MY, I_MDIST, I_SNAP, I_CLOSE, I_SAMEPOINT, I_CLOUDSHARP, I_CENTRED, I_OCCL, I_TILES, I_DLSSMV, I_LOADBASE, I_LOADPERF, I_PICTURE, I_VIEW, I_WORLDSCALE, I_TILEEYE, I_VOLEYE, I_SWAPHALVES, I_SHADOWQ, I_MISTEYE, I_HIRESTEX, I_VIGNETTE, I_RBMV, I_SNAPSERIES };
 struct Tab { const wchar_t* name; std::vector<Item> items; };
 // Build 52 (Steve, 2026-11-29): player options only, no tab longer than the six rows the panel shows (no scrolling).
 // The test rows (occlusion culling, light tile lists, both eyes from one point) are gone from the menu; their lab commands stay.
@@ -5830,7 +5857,7 @@ struct Tab { const wchar_t* name; std::vector<Item> items; };
 static const Tab kTabs[] = {
     {L"GENERAL", {I_RECENTER, I_VIEW, I_WORLDSCALE, I_PITCH, I_RES, I_STEREO}},
     {L"GRAPHICS", {I_CLOUDSHARP, I_HIRESTEX, I_LOADBASE, I_LOADPERF}},
-    {L"HUD", {I_HUDMODE, I_HUDSIZE, I_HUDX, I_HUDY, I_HUDDIST, I_PICTURE}},
+    {L"HUD", {I_HUDMODE, I_WORLDMARK, I_HUDSIZE, I_HUDX, I_HUDY, I_HUDDIST, I_PICTURE}},
     {L"MENU", {I_MSIZE, I_MX, I_MY, I_MDIST, I_CLOSE}},
     // Build 248 (Steve, 2026-12-13): DEVELOPER tab always shown, for his headset snapshots.
     {L"DEVELOPER", {I_SNAP, I_SNAPSERIES}},
@@ -5932,6 +5959,12 @@ static void ItemText(Item it, wchar_t (&name)[64], wchar_t (&value)[64], wchar_t
         swprintf_s(tip, L"Picture size per eye. 100%% is the size your headset asks for (%dx%d). Running now: %d%% (%dx%d per eye). Next launch: %d%% (%dx%d per eye). "
                         L"Changes apply when the game starts again.",
                    g_recW, g_recH, g_resolutionNow, g_eyeW, g_eyeH, g_set.resolution, (g_recW * g_set.resolution / 100) & ~1, (g_recH * g_set.resolution / 100) & ~1);
+        break;
+    case I_WORLDMARK:
+        wcscpy_s(name, L"Markers in the world");
+        wcscpy_s(value, !g_mkInstalled ? L"Not available" : g_set.worldMarkers ? L"On" : L"Off");
+        swprintf_s(tip, L"On: map markers, delivery targets and cargo icons stand at their real place in the world. "
+                        L"Off: they are drawn on the HUD panel, as in the flat game.%ls", g_set.hudMode == 2 ? L" Not shown while HUD is Hidden." : L"");
         break;
     case I_HUDSIZE: wcscpy_s(name, L"HUD size"); swprintf_s(value, L"%d cm", g_set.hudSize); swprintf_s(tip, L"Width of the HUD panel."); break;
     case I_HUDX: wcscpy_s(name, L"HUD left / right"); swprintf_s(value, L"%d cm", g_set.hudX); swprintf_s(tip, L"Moves the HUD panel sideways. Negative is left."); break;
@@ -6141,7 +6174,7 @@ static void MenuDraw() {
     fill(40, tabBottom + 4, kMenuW - 40, tabBottom + 5, rule);
     // Rows.
     const Tab& tab = kTabs[g_menuTab];
-    const int rowTop = 136, rowH = 58;
+    const int rowTop = 136, rowH = tab.items.size() > 6 ? 50 : 58;  // build 296: seven rows fit where six did
     wchar_t tip[512] = L"";
     SelectObject(dc, rowF);
     for (size_t i = 0; i < tab.items.size(); ++i) {
@@ -6167,7 +6200,7 @@ static void MenuDraw() {
         }
     }
     // Explanation area.
-    const int tipTop = rowTop + 6 * rowH + 10, tipBottom = kMenuH - 64;
+    const int tipTop = rowTop + 6 * 58 + 10, tipBottom = kMenuH - 64;
     fill(40, tipTop, kMenuW - 40, tipTop + 1, rule);
     fill(40, tipTop + 14, 42, tipBottom - 8, sel);
     SelectObject(dc, tipF);
@@ -6262,6 +6295,12 @@ static void MenuChange(int dir) {
         break;
     case I_HUDMODE: g_set.hudMode = (g_set.hudMode + (dir < 0 ? 2 : 1)) % 3; break;
     case I_RES: if (dir) g_set.resolution = std::clamp(g_set.resolution + 5 * s, 50, 200); break;
+    case I_WORLDMARK:
+        if (!g_mkInstalled) break;
+        g_set.worldMarkers = !g_set.worldMarkers;
+        g_mkMode = g_set.worldMarkers;
+        Log("SETTINGS markers in the world %s", g_set.worldMarkers ? "on" : "off");
+        break;
     case I_HUDSIZE: if (dir) g_set.hudSize = std::clamp(g_set.hudSize + 10 * s, 40, 400); break;
     case I_HUDX: if (dir) g_set.hudX = std::clamp(g_set.hudX + 5 * s, -150, 150); break;
     case I_HUDY: if (dir) g_set.hudY = std::clamp(g_set.hudY + 5 * s, -150, 150); break;
@@ -7029,14 +7068,15 @@ static void LayoutUpdate(double now) {
         if (d > g_layoutPeakD) { g_layoutPeakD = d; g_layoutPeakDC = c; }
     }
     // Only fresh results from two-view frames count (the probe does not run on one-view or flat-screen frames).
-    const bool fresh = now - g_layoutFreshT < 0.25 && g_rectsFor == 2;
+    const bool once = now - g_onceT < 0.5;  // held panel HUD drawn once: results come only every kHeldTest s
+    const bool fresh = now - g_layoutFreshT < (once ? 0.6 : 0.25) && g_rectsFor == 2;
     const uint32_t C = g_layoutC, D = g_layoutD;
     const bool ruleA = fresh && D >= kLayoutMinPoints && D * 100 >= C * static_cast<uint32_t>(g_heldLayoutPct);
     const bool ruleB = fresh && C >= kLayoutFull && D >= kLayoutDimDiff;
     const bool ruleC = fresh && D >= kLayoutSmallDiff && D * 100 >= C * kLayoutSmallPct;
     if (g_heldLayoutSlow && newRead && fresh) {
         if (ruleB || ruleC) {
-            if (!g_layoutCandSince || now - g_layoutCandLast > kLayoutDip) g_layoutCandSince = now;
+            if (!g_layoutCandSince || now - g_layoutCandLast > (once ? 0.6 : kLayoutDip)) g_layoutCandSince = now;
             g_layoutCandLast = now;
         }
         if (D >= kLayoutGone) g_layoutLastSeen = now;
@@ -7044,7 +7084,7 @@ static void LayoutUpdate(double now) {
     if (!fresh && now - g_layoutFreshT > kLayoutSlowOff) g_layoutCandSince = 0;
     bool slow = g_layoutSlowWhole;
     if (!g_heldLayoutSlow) slow = false;
-    else if (!slow) slow = g_layoutCandSince && now - g_layoutCandLast <= kLayoutDip && now - g_layoutCandSince >= kLayoutSlowOn;
+    else if (!slow) slow = g_layoutCandSince && now - g_layoutCandLast <= (once ? 0.6 : kLayoutDip) && now - g_layoutCandSince >= kLayoutSlowOn;
     else if (now - g_layoutLastSeen > kLayoutSlowOff || g_rectsFor != 2) { slow = false; g_layoutCandSince = 0; }
     if (slow != g_layoutSlowWhole) {
         g_layoutSlowWhole = slow;
@@ -7070,6 +7110,7 @@ static void HeldMenuCheck() {
     const uint32_t used = g_scratchLast.load();
     const double now = Now();
     LayoutUpdate(now);
+    MkGuard(now, g_heldMenuOn || (g_rectsFor == 2 && now - g_layoutFreshT < 0.25 && g_layoutD >= kLayoutGone));
     const bool byScratch = g_rectsFor == 2 && used < g_heldMenuMb.load() * 1048576u;
     const bool byLayout = g_rectsFor == 2 && g_heldLayout == 1 && g_layoutWhole;
     const bool heldFrame = byScratch || byLayout;
@@ -7653,6 +7694,7 @@ static void SetEffectViewTables(int mode) {
 
 // Rebuilt stereo lab commands (kept out of Command's chain: MSVC caps nested else-ifs).
 static bool RbCommand(const std::string& c, double v, const char* arg) {
+    if (MkCommand(c, v)) return true;
     if (c == "heldlayout") { g_heldLayout = std::clamp(int(v), 0, 2); XrSetUiLayoutProbe(g_heldLayout); Log("LAB held menu by UI layout %d (0 off, 1 on, 2 log only)", g_heldLayout); return true; }
     if (c == "heldlayoutslow") { g_heldLayoutSlow = int(v); Log("LAB held menu UI layout slow rules (window on a dimmer, small window) %d", g_heldLayoutSlow); return true; }
     if (c == "heldlayoutpct") { g_heldLayoutPct = std::clamp(int(v), 5, 100); Log("LAB held menu UI layout threshold %d %%", g_heldLayoutPct); return true; }
@@ -8478,6 +8520,7 @@ static DWORD WINAPI StartThread(void*) {
     }
     // S_VISWALK is not hooked: build 269 with it (even passing through) crashed in exe+0x1c9ad70 three times; cause not found
     // Hook(S_SEENUPD, H_SeenUpd, &o_seenUpd);  // not installed: build 269 crashed in exe+0x1c9ad70 under it at the first load (cause not found)
+    MkInstall();
     Hook(S_MENURENDER, H_MenuRender, &o_menuRender);  // lab probe only (heldrectsui), passes through otherwise
     g_introMode = std::clamp(IniInt(L"VR", L"SkipIntroLogos", 1), 0, 2);
     Log("INTRO start-up logos mode %d (%s)", g_introMode, g_introMode == 2 ? "skip all" : g_introMode == 1 ? "shown, A skips one" : "as the game does");

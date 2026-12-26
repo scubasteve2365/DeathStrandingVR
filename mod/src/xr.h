@@ -51,7 +51,22 @@ bool XrLocate(XrEyePose out[2], uint64_t* serial);
 // Present thread: copy this frame's two eye halves of `scene` (rectangle sceneRect = left, top, right, bottom of both eyes
 // together; the eyes are its left and right halves) and the whole of `ui` into a free slot, tagged with the pose serial.
 // States are the resources' current D3D12 states. Returns false when no slot was free (counted, never waited on).
-bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int sceneRect[4], ID3D12Resource* ui, uint32_t uiState, uint64_t serial, bool mono = false, bool uiLeftHalf = false, int altEye = -1);
+// Build 295 lab, markers in the world: icon cells in the right half of the UI picture and where they belong in the world.
+struct XrMarkers {
+    static const int kMax = 20;  // 5 x 5 cells; the last row always stays free (see XrMarksOver)
+    struct Item { double pos[3], base[3]; float line; float cell[4]; };  // icon and ground point, ground line strength 0..1; cell centre and half size as fractions of the right half
+    struct Cam { double pos[3]; float R[3], F[3], U[3], e[6]; };  // e: near, far, top, bottom, left, right (at near)
+    int n = 0;
+    float tanHalf[2] = {};  // half size of a cell as seen from the head, as a tangent
+    Cam cam[2] = {};
+    Item it[kMax] = {};
+};
+// Frames with marks: grid points (of 128 x 64) in the free cell rows of the right half that carry UI and differ from the left half.
+// The mod draws nothing there, so anything found is a menu laid out over the whole UI target. reads counts the results.
+bool XrMarksOver(uint32_t* over, uint64_t* reads);
+bool XrSubmitFrame(ID3D12Resource* scene, uint32_t sceneState, const int sceneRect[4], ID3D12Resource* ui, uint32_t uiState, uint64_t serial, bool mono = false, bool uiLeftHalf = false, int altEye = -1, const XrMarkers* marks = nullptr, int uiPass = 0);
+// uiPass 1: the per-eye HUD was drawn once over the whole target (its halves differ by design): no UI layout probe on this frame.
+// uiPass 2: drawn the plain way only for that probe: the probe runs, the frame is not shown (the last one stays).
 // altEye 0 or 1 (alternate eye): only that eye was drawn, in the left half of sceneRect; the other eye is sent with its last
 // picture and the pose it was drawn with.
 // uiLeftHalf: with two views the game draws its whole HUD once per eye, side by side; the panel takes the left copy.
